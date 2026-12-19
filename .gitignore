@@ -1,0 +1,52 @@
+*.tar
+*.tar.*
+*.jar
+*.exe
+*.msi
+*.deb
+*.zip
+*.tgz
+*.log
+*.log.*
+*.sig
+
+.wolf/
+.codegraph/
+.claude/
+
+# IDE
+# .vscode is developer-local by default. Only .vscode/workspaces/*.code-workspace
+# is a tracked project artifact - to track another .vscode path, add an explicit
+# negation for it the same way, rather than un-ignoring .vscode/ wholesale.
+.vscode/*
+!.vscode/workspaces/
+.vscode/workspaces/*
+!.vscode/workspaces/*.code-workspace
+
+# Next.js
+node_modules/
+.next/
+out/
+.env*.local
+.env.local
+next-env.d.ts
+.vercel
+*.tsbuildinfo
+
+# Yarn (node-modules linker)
+.yarn/install-state.gz
+.pnp.*
+
+# local env files (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+
+# Local-only working files
+Tasks/
+local-docs/
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.wolf/
+.codegraph/

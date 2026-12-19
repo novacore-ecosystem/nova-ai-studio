@@ -1,0 +1,51 @@
+{
+  "name": "@novacore/nova-ai-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NovaCore AI workspace: model configuration, knowledge hub, context studio and context marketplace.",
+  "type": "module",
+  "packageManager": "yarn@4.17.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" && eslint -c eslint.format.config.mjs --fix \"src/**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.7.1",
+    "@novacore-ecosystem/frontend-foundation": "file:../common/frontend-foundation",
+    "@novacore-ecosystem/frontend-next": "file:../common/frontend-nextjs/packages/next",
+    "@novacore-ecosystem/frontend-next-shadcn": "file:../common/frontend-nextjs/packages/shadcn",
+    "@tanstack/react-query": "^5.65.0",
+    "lucide-react": "^0.475.0",
+    "next": "^15.1.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.85.0",
+    "zod": "^4.4.3",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@stylistic/eslint-plugin": "^4.4.1",
+    "@types/node": "^22.10.7",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.19.0",
+    "eslint-config-next": "^15.1.6",
+    "eslint-config-prettier": "^9.1.0",
+    "postcss": "^8.5.1",
+    "prettier": "^3.9.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^3"
+  }
+}
