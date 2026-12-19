@@ -89,8 +89,7 @@ export function UploadDialog({
             if (initialFiles.length) addFiles(initialFiles);
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [open],
-    );
+        [open]);
 
     const send = async (item: QueueItem) => {
         patch(item.id, { status: "uploading", percent: 0, error: "" });

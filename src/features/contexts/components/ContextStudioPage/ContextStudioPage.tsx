@@ -68,8 +68,7 @@ export function ContextStudioPage() {
             void createNew();
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [params, canManage],
-    );
+        [params, canManage]);
 
     const visible = configurations.filter(c => showArchived || !c.archived);
 

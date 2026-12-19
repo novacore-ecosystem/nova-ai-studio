@@ -55,8 +55,7 @@ export function useKnowledgeHubPage() {
         (id: string | null) => {
             router.replace(id ? `${pathname}?folder=${id}` : pathname);
         },
-        [router, pathname],
-    );
+        [router, pathname]);
 
     // Filters
     const [search, setSearch] = useState("");
@@ -67,8 +66,7 @@ export function useKnowledgeHubPage() {
     const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
     const [view, setView] = usePersistentState<ViewMode>(
         "nova-ai-studio.knowledge-view",
-        "table",
-    );
+        "table");
     const filtering = !!(search || category || tag || kind);
 
     const foldersQuery = useFoldersQuery();
@@ -87,39 +85,42 @@ export function useKnowledgeHubPage() {
     const folders = foldersQuery.data ?? [];
     const categories = useMemo(
         () => categoriesQuery.data ?? [],
-        [categoriesQuery.data],
-    );
+        [categoriesQuery.data]);
 
-    const entries = useMemo<Entry[]>(() => {
-        const data = browse.data;
-        if (!data) return [];
-        const folderEntries: Entry[] = filtering
-            ? []
-            : data.folders.map(folder => ({
+    const entries = useMemo<Entry[]>(
+        () => {
+            const data = browse.data;
+            if (!data) return [];
+            const folderEntries: Entry[] = filtering
+                ? []
+                : data.folders.map(folder => ({
                   type: "folder",
                   id: folder.id,
                   name: folder.name,
                   folder,
               }));
-        const fileEntries: Entry[] = data.files.map(file => ({
-            type: "file",
-            id: file.id,
-            name: file.name,
-            file,
-        }));
-        return [...folderEntries, ...fileEntries];
-    }, [browse.data, filtering]);
+            const fileEntries: Entry[] = data.files.map(file => ({
+                type: "file",
+                id: file.id,
+                name: file.name,
+                file,
+            }));
+            return [...folderEntries, ...fileEntries];
+        },
+        [browse.data, filtering]);
 
     // Selection
     const [selection, setSelection] = useState<Set<string>>(new Set());
     const [activeKey, setActiveKey] = useState<string | null>(null);
     const anchor = useRef<string | null>(null);
 
-    useEffect(() => {
-        setSelection(new Set());
-        setActiveKey(null);
-        anchor.current = null;
-    }, [folderId, search, category, tag, kind]);
+    useEffect(
+        () => {
+            setSelection(new Set());
+            setActiveKey(null);
+            anchor.current = null;
+        },
+        [folderId, search, category, tag, kind]);
 
     const select = useCallback(
         (key: string, mode: { shift: boolean; toggle: boolean }) => {
@@ -143,20 +144,17 @@ export function useKnowledgeHubPage() {
                 return next;
             });
         },
-        [entries],
-    );
+        [entries]);
 
     const toggleAll = useCallback(
         (checked: boolean) => {
             setSelection(checked ? new Set(entries.map(entryKey)) : new Set());
         },
-        [entries],
-    );
+        [entries]);
 
     const selectedEntries = useMemo(
         () => entries.filter(e => selection.has(entryKey(e))),
-        [entries, selection],
-    );
+        [entries, selection]);
 
     // Dialogs and panels
     const [detailsId, setDetailsId] = useState<string | null>(null);
@@ -167,11 +165,13 @@ export function useKnowledgeHubPage() {
     const [deleteEntries, setDeleteEntries] = useState<Entry[] | null>(null);
     const [renamingKey, setRenamingKey] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (params.get("upload") !== "1") return;
-        setUploadOpen(true);
-        router.replace(folderId ? `${pathname}?folder=${folderId}` : pathname);
-    }, [params, router, pathname, folderId]);
+    useEffect(
+        () => {
+            if (params.get("upload") !== "1") return;
+            setUploadOpen(true);
+            router.replace(folderId ? `${pathname}?folder=${folderId}` : pathname);
+        },
+        [params, router, pathname, folderId]);
 
     // Mutations
     const renameFile = useRenameFileMutation();
@@ -184,8 +184,7 @@ export function useKnowledgeHubPage() {
             entries
                 .filter(e => e.type === entry.type && e.id !== entry.id)
                 .map(e => e.name.toLowerCase()),
-        [entries],
-    );
+        [entries]);
 
     const validateName = useCallback(
         (entry: Entry, name: string) => {
@@ -197,8 +196,7 @@ export function useKnowledgeHubPage() {
                 return "An item with this name already exists here";
             return null;
         },
-        [siblingNames],
-    );
+        [siblingNames]);
 
     const rename = useCallback(
         async (entry: Entry, name: string) => {
@@ -210,31 +208,31 @@ export function useKnowledgeHubPage() {
             else await renameFile.mutateAsync(request);
             toast.success(`Renamed to ${trimmed}`);
         },
-        [renameFile, renameFolder, toast],
-    );
+        [renameFile, renameFolder, toast]);
 
-    const newFolder = useCallback(async () => {
-        const existing = new Set(
-            entries.filter(e => e.type === "folder").map(e => e.name),
-        );
-        let name = "New folder";
-        for (let i = 2; existing.has(name); i++) name = `New folder ${i}`;
-        try {
-            const folder = await createFolder.mutateAsync({
-                parentId: folderId,
-                name,
-            });
-            setRenamingKey(`folder:${folder.id}`);
-        } catch (error) {
-            toast.error("Could not create the folder", errorMessage(error));
-        }
-    }, [entries, createFolder, folderId, toast]);
+    const newFolder = useCallback(
+        async () => {
+            const existing = new Set(
+                entries.filter(e => e.type === "folder").map(e => e.name),
+            );
+            let name = "New folder";
+            for (let i = 2; existing.has(name); i++) name = `New folder ${i}`;
+            try {
+                const folder = await createFolder.mutateAsync({
+                    parentId: folderId,
+                    name,
+                });
+                setRenamingKey(`folder:${folder.id}`);
+            } catch (error) {
+                toast.error("Could not create the folder", errorMessage(error));
+            }
+        },
+        [entries, createFolder, folderId, toast]);
 
     const move = useCallback(
         async (
             items: { fileIds: string[]; folderIds: string[] },
-            target: string | null,
-        ) => {
+            target: string | null) => {
             try {
                 await moveMutation.mutateAsync({
                     ...items,
@@ -249,8 +247,7 @@ export function useKnowledgeHubPage() {
                 toast.error("Could not move", errorMessage(error));
             }
         },
-        [moveMutation, toast],
-    );
+        [moveMutation, toast]);
 
     const dropEntries = useCallback(
         (target: string | null, event: DragEvent) => {
@@ -259,11 +256,9 @@ export function useKnowledgeHubPage() {
             event.preventDefault();
             void move(
                 JSON.parse(raw) as { fileIds: string[]; folderIds: string[] },
-                target,
-            );
+                target);
         },
-        [canManage, move],
-    );
+        [canManage, move]);
 
     const dropExternalFiles = useCallback(
         (event: DragEvent) => {
@@ -273,8 +268,7 @@ export function useKnowledgeHubPage() {
             setDroppedFiles([...event.dataTransfer.files]);
             setUploadOpen(true);
         },
-        [canManage],
-    );
+        [canManage]);
 
     // Actions
     const open = useCallback(
@@ -282,8 +276,7 @@ export function useKnowledgeHubPage() {
             if (entry.type === "folder") navigate(entry.id);
             else setDetailsId(entry.id);
         },
-        [navigate],
-    );
+        [navigate]);
 
     const act = useCallback(
         async (entry: Entry, action: EntryAction) => {
@@ -314,41 +307,41 @@ export function useKnowledgeHubPage() {
                         const link = await downloadUrl(entry.id);
                         toast.info(
                             `Download ready: ${link.name}`,
-                            "Mock download link",
-                        );
+                            "Mock download link");
                     }
                     break;
             }
         },
-        [selection, selectedEntries, open, toast],
-    );
+        [selection, selectedEntries, open, toast]);
 
     // Keyboard shortcuts
-    useEffect(() => {
-        const onKey = (event: KeyboardEvent) => {
-            const target = event.target as HTMLElement;
-            const typing = target.closest("input, textarea, [role=dialog]");
-            if (typing) return;
-            const first = selectedEntries[0];
-            if (event.key === "F2" && first && canManage) {
-                event.preventDefault();
-                setRenamingKey(entryKey(first));
-            } else if (
-                event.key === "Delete" &&
+    useEffect(
+        () => {
+            const onKey = (event: KeyboardEvent) => {
+                const target = event.target as HTMLElement;
+                const typing = target.closest("input, textarea, [role=dialog]");
+                if (typing) return;
+                const first = selectedEntries[0];
+                if (event.key === "F2" && first && canManage) {
+                    event.preventDefault();
+                    setRenamingKey(entryKey(first));
+                } else if (
+                    event.key === "Delete" &&
                 selectedEntries.length &&
                 canManage
-            ) {
-                setDeleteEntries(selectedEntries);
-            } else if ((event.ctrlKey || event.metaKey) && event.key === "a") {
-                event.preventDefault();
-                toggleAll(true);
-            } else if (event.key === "Escape") {
-                setSelection(new Set());
-            }
-        };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [selectedEntries, canManage, toggleAll]);
+                ) {
+                    setDeleteEntries(selectedEntries);
+                } else if ((event.ctrlKey || event.metaKey) && event.key === "a") {
+                    event.preventDefault();
+                    toggleAll(true);
+                } else if (event.key === "Escape") {
+                    setSelection(new Set());
+                }
+            };
+            window.addEventListener("keydown", onKey);
+            return () => window.removeEventListener("keydown", onKey);
+        },
+        [selectedEntries, canManage, toggleAll]);
 
     const clearFilters = () => {
         setSearch("");
@@ -359,8 +352,7 @@ export function useKnowledgeHubPage() {
 
     const categoryName = useCallback(
         (key: string) => categories.find(c => c.key === key)?.name ?? key,
-        [categories],
-    );
+        [categories]);
 
     return {
         canManage,

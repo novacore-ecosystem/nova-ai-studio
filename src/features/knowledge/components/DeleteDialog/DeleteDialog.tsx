@@ -44,8 +44,7 @@ export function DeleteDialog({
             remove.reset();
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [entries],
-    );
+        [entries]);
 
     const run = async (force: boolean) => {
         if (!entries) return;

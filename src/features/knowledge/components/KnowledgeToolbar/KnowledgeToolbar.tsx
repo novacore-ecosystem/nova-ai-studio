@@ -132,8 +132,7 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
                                         onDrop={event =>
                                             props.onDropEntries(
                                                 folder.id,
-                                                event,
-                                            )
+                                                event)
                                         }
                                     />
                                 </Fragment>

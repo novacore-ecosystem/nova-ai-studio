@@ -42,10 +42,12 @@ export function PlaygroundPage() {
     const [input, setInput] = useState("");
     const [result, setResult] = useState<PlaygroundResult | null>(null);
 
-    useEffect(() => {
-        if (!modelKey && models[0])
-            setModelKey(`${models[0].provider}/${models[0].model}`);
-    }, [models, modelKey]);
+    useEffect(
+        () => {
+            if (!modelKey && models[0])
+                setModelKey(`${models[0].provider}/${models[0].model}`);
+        },
+        [models, modelKey]);
 
     const model = models.find(m => `${m.provider}/${m.model}` === modelKey);
     const provider = providers.find(p => p.key === model?.provider);
@@ -73,8 +75,7 @@ export function PlaygroundPage() {
                       maxTokens: config.maxTokens,
                   }
                 : null,
-        [config],
-    );
+        [config]);
 
     return (
         <>

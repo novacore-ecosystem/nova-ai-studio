@@ -53,14 +53,16 @@ export function ContextEditor({
     );
 
     // Draft restarts whenever another context or a newer saved version is shown
-    useEffect(() => {
-        setDescription(configuration.description);
-        setInstructions(configuration.instructions);
-        setSelectors(configuration.selectors);
-        setBudget(
+    useEffect(
+        () => {
+            setDescription(configuration.description);
+            setInstructions(configuration.instructions);
+            setSelectors(configuration.selectors);
+            setBudget(
             configuration.maxTokens ? String(configuration.maxTokens) : "",
-        );
-    }, [configuration]);
+            );
+        },
+        [configuration]);
 
     const maxTokens = budget.trim() ? Number(budget) : null;
     const budgetInvalid =
@@ -73,8 +75,7 @@ export function ContextEditor({
             maxTokens !== configuration.maxTokens ||
             JSON.stringify(selectors) !==
                 JSON.stringify(configuration.selectors),
-        [description, instructions, maxTokens, selectors, configuration],
-    );
+        [description, instructions, maxTokens, selectors, configuration]);
 
     const draft = useMemo(
         () => ({
@@ -82,8 +83,7 @@ export function ContextEditor({
             selectors,
             maxTokens: budgetInvalid ? null : maxTokens,
         }),
-        [instructions, selectors, maxTokens, budgetInvalid],
-    );
+        [instructions, selectors, maxTokens, budgetInvalid]);
 
     const run = async (action: () => Promise<unknown>, done: string) => {
         try {
@@ -107,8 +107,7 @@ export function ContextEditor({
                         maxTokens: draft.maxTokens,
                     },
                 }),
-            "Context saved as a new version",
-        );
+            "Context saved as a new version");
 
     return (
         <div className="space-y-4">
@@ -143,8 +142,7 @@ export function ContextEditor({
                             } catch (error) {
                                 toast.error(
                                     "Could not duplicate",
-                                    errorMessage(error),
-                                );
+                                    errorMessage(error));
                             }
                         }}
                     >
@@ -163,8 +161,7 @@ export function ContextEditor({
                                     }),
                                 configuration.archived
                                     ? "Context restored"
-                                    : "Context archived",
-                            )
+                                    : "Context archived")
                         }
                     >
                         {configuration.archived ? (

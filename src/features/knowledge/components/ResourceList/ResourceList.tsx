@@ -56,10 +56,12 @@ function useRowBehavior(props: ResourceListProps) {
     };
 
     const click = (entry: Entry, event: MouseEvent) => {
-        props.onSelect(entryKey(entry), {
-            shift: event.shiftKey,
-            toggle: event.ctrlKey || event.metaKey,
-        });
+        props.onSelect(
+            entryKey(entry),
+            {
+                shift: event.shiftKey,
+                toggle: event.ctrlKey || event.metaKey,
+            });
     };
 
     const keyDown = (entry: Entry, event: KeyboardEvent) => {
@@ -211,7 +213,9 @@ function TableView(props: ResourceListProps) {
                                         aria-label={`Select ${entry.name}`}
                                         checked={selected}
                                         onCheckedChange={() =>
-                                            props.onSelect(key, {
+                                            props.onSelect(
+key,
+{
                                                 shift: false,
                                                 toggle: true,
                                             })
@@ -351,7 +355,9 @@ function GridView(props: ResourceListProps) {
                                 aria-label={`Select ${entry.name}`}
                                 checked={selected}
                                 onCheckedChange={() =>
-                                    props.onSelect(key, {
+                                    props.onSelect(
+key,
+{
                                         shift: false,
                                         toggle: true,
                                     })

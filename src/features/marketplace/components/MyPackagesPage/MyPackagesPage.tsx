@@ -114,8 +114,7 @@ export function MyPackagesPage() {
                                 onClick={() =>
                                     run(
                                         () => deleteDraft.mutateAsync(draft.id),
-                                        "Draft deleted",
-                                    )
+                                        "Draft deleted")
                                 }
                             >
                                 <Trash2 className="size-4" />
@@ -184,8 +183,7 @@ export function MyPackagesPage() {
                                                 }),
                                             withdrawn
                                                 ? "Package listed again"
-                                                : "Package unpublished",
-                                        )
+                                                : "Package unpublished")
                                     }
                                 >
                                     {withdrawn ? (

@@ -107,8 +107,7 @@ export function AssignmentsPanel({
                                         }),
                                     isActive
                                         ? "Assignment switched on"
-                                        : "Assignment switched off",
-                                )
+                                        : "Assignment switched off")
                             }
                         />
                         <Button
@@ -119,8 +118,7 @@ export function AssignmentsPanel({
                             onClick={() =>
                                 run(
                                     () => remove.mutateAsync(a.id),
-                                    "Assignment removed",
-                                )
+                                    "Assignment removed")
                             }
                         >
                             <Trash2 className="size-4" />
@@ -171,8 +169,7 @@ export function AssignmentsPanel({
                                             maxTokens: null,
                                             isActive: false,
                                         }),
-                                    "Assigned, switched off until you turn it on",
-                                )
+                                    "Assigned, switched off until you turn it on")
                             }
                         >
                             <Plus className="size-4" /> Assign

@@ -53,17 +53,21 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
     const original = content.data ?? "";
     const dirty = !!file && content.isSuccess && text !== original;
 
-    useEffect(() => {
-        if (content.isSuccess) setText(content.data);
-        setNote("");
-    }, [content.isSuccess, content.data, file?.id]);
+    useEffect(
+        () => {
+            if (content.isSuccess) setText(content.data);
+            setNote("");
+        },
+        [content.isSuccess, content.data, file?.id]);
 
-    useEffect(() => {
-        if (!dirty) return;
-        const guard = (event: BeforeUnloadEvent) => event.preventDefault();
-        window.addEventListener("beforeunload", guard);
-        return () => window.removeEventListener("beforeunload", guard);
-    }, [dirty]);
+    useEffect(
+        () => {
+            if (!dirty) return;
+            const guard = (event: BeforeUnloadEvent) => event.preventDefault();
+            window.addEventListener("beforeunload", guard);
+            return () => window.removeEventListener("beforeunload", guard);
+        },
+        [dirty]);
 
     const submit = async () => {
         if (!file || !dirty) return;
@@ -75,8 +79,7 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
             });
             toast.success(
                 `Saved ${file.name}`,
-                `Version ${saved.currentVersion}`,
-            );
+                `Version ${saved.currentVersion}`);
             setNote("");
         } catch (error) {
             toast.error("Could not save", errorMessage(error));

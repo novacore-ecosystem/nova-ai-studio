@@ -15,10 +15,12 @@ interface ComposedPreviewProps {
 /** Preview recomputes after the draft stops changing for a moment */
 function useDebounced<T>(value: T, ms: number): T {
     const [debounced, setDebounced] = useState(value);
-    useEffect(() => {
-        const handle = setTimeout(() => setDebounced(value), ms);
-        return () => clearTimeout(handle);
-    }, [value, ms]);
+    useEffect(
+        () => {
+            const handle = setTimeout(() => setDebounced(value), ms);
+            return () => clearTimeout(handle);
+        },
+        [value, ms]);
     return debounced;
 }
 
@@ -32,8 +34,7 @@ export function ComposedPreview({ input }: ComposedPreviewProps) {
     const ratio = composed.budget
         ? Math.min(
               100,
-              Math.round((composed.totalTokens / composed.budget) * 100),
-          )
+              Math.round((composed.totalTokens / composed.budget) * 100))
         : 0;
 
     return (

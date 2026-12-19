@@ -96,11 +96,12 @@ export function ExplorePage() {
         router.replace(id ? `${pathname}?package=${id}` : pathname);
 
     const all = packages.data ?? [];
-    const filtered = useMemo(() => {
-        const term = search.trim().toLowerCase();
-        return all.filter(
-            p =>
-                p.status === "Active" &&
+    const filtered = useMemo(
+        () => {
+            const term = search.trim().toLowerCase();
+            return all.filter(
+                p =>
+                    p.status === "Active" &&
                 (!category || p.category === category) &&
                 (!access || p.accessMode === access) &&
                 (!term ||
@@ -108,8 +109,9 @@ export function ExplorePage() {
                         .join(" ")
                         .toLowerCase()
                         .includes(term)),
-        );
-    }, [all, search, category, access]);
+            );
+        },
+        [all, search, category, access]);
 
     const featured = filtered.filter(p => p.featured);
     const filtering = !!(search || category || access);

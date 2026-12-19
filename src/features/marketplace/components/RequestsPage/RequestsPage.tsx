@@ -131,8 +131,7 @@ function RequestCard({
                                         approve: true,
                                         note,
                                     }),
-                                "Request approved",
-                            )
+                                "Request approved")
                         }
                     >
                         <Check className="size-4" /> Approve
@@ -149,8 +148,7 @@ function RequestCard({
                                         approve: false,
                                         note,
                                     }),
-                                "Request rejected",
-                            )
+                                "Request rejected")
                         }
                     >
                         <X className="size-4" /> Reject
@@ -167,8 +165,7 @@ function RequestCard({
                         onClick={() =>
                             run(
                                 () => cancel.mutateAsync(request.id),
-                                "Request cancelled",
-                            )
+                                "Request cancelled")
                         }
                     >
                         Cancel request
@@ -186,8 +183,7 @@ function RequestCard({
                                         id: request.id,
                                         approve: true,
                                     }),
-                                "Publisher approved (simulated)",
-                            )
+                                "Publisher approved (simulated)")
                         }
                     >
                         Simulate approval
@@ -202,8 +198,7 @@ function RequestCard({
                                         id: request.id,
                                         approve: false,
                                     }),
-                                "Publisher rejected (simulated)",
-                            )
+                                "Publisher rejected (simulated)")
                         }
                     >
                         Simulate rejection
@@ -222,8 +217,7 @@ function RequestCard({
                                     packageId: request.packageId,
                                     version: request.requestedVersion,
                                 }),
-                            "Imported into /Imported",
-                        )
+                            "Imported into /Imported")
                     }
                 >
                     <Download className="size-4" />{" "}
@@ -247,8 +241,7 @@ export function RequestsPage() {
 
     const list = (
         items: AccessRequest[],
-        direction: "incoming" | "outgoing",
-    ) =>
+        direction: "incoming" | "outgoing") =>
         items.length === 0 ? (
             <EmptyState title="No requests" />
         ) : (
