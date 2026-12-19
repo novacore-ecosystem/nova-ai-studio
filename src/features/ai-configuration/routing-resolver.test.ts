@@ -128,6 +128,7 @@ describe("resolveTenantDefault", () => {
 
 describe("resolveFeature", () => {
     const override = (feature: string, model: string) => ({
+        id: `ov-${feature}`,
         application: "app",
         feature,
         selection: {
@@ -136,7 +137,7 @@ describe("resolveFeature", () => {
             credentialSource: "Platform" as const,
             tier: null,
         },
-        updatedAt: null,
+        updatedAt: "2026-01-01T00:00:00.000Z",
     });
 
     it("prefers the function override over the application override", () => {
