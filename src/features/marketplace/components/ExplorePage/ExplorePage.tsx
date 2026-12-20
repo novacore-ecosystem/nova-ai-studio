@@ -65,8 +65,8 @@ function PackageCard({
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           <Badge variant="secondary">{pkg.category}</Badge>
-          {pkg.accessMode === t("market.approval") ? (
-            <Badge variant="outline">Approval</Badge>
+          {pkg.accessMode === "Approval" ? (
+            <Badge variant="outline">{t("market.approval")}</Badge>
           ) : null}
           {pkg.status === "Withdrawn" ? (
             <Badge variant="outline">{t("market.unpublished")}</Badge>
@@ -158,7 +158,7 @@ export function ExplorePage() {
             { value: "all", label: t("market.anyAccess") },
             { value: "Open", label: t("market.openAccess") },
             {
-              value: t("market.approval"),
+              value: "Approval",
               label: t("market.approvalRequired"),
             },
           ]}

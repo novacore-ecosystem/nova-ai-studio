@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useT } from "@/shared/i18n";
 
 interface InlineRenameProps {
   value: string;
@@ -23,6 +24,7 @@ export function InlineRename({
   validate,
   className,
 }: InlineRenameProps) {
+  const t = useT();
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -78,7 +80,7 @@ export function InlineRename({
           ref={input}
           value={draft}
           disabled={saving}
-          aria-label="Name"
+          aria-label={t("common.name")}
           aria-invalid={!!error}
           onChange={e => {
             setDraft(e.target.value);

@@ -10,6 +10,8 @@ import {
 } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
+import { useT } from "@/shared/i18n";
+
 type ToastTone = "success" | "error" | "info";
 
 interface ToastItem {
@@ -42,6 +44,7 @@ const TONE_ICON = {
 let counter = 0;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const t = useT();
   const [items, setItems] = useState<ToastItem[]>([]);
 
   const dismiss = useCallback(
@@ -98,7 +101,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </div>
               <button
                 type="button"
-                aria-label="Dismiss"
+                aria-label={t("common.dismiss")}
                 onClick={() => dismiss(item.id)}
                 className="text-muted-foreground hover:text-foreground"
               >

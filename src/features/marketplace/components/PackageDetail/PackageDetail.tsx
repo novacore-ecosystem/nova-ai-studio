@@ -76,7 +76,9 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
             ? t("market.openAccess")
             : t("market.approvalRequired")}
         </Badge>
-        {withdrawn ? <Badge variant="destructive">Unpublished</Badge> : null}
+        {withdrawn ? (
+          <Badge variant="destructive">{t("market.unpublished")}</Badge>
+        ) : null}
         {pkg.tags.map(tag => (
           <Badge key={tag} variant="outline">
             {tag}

@@ -72,7 +72,7 @@ function RequestCard({
       await action();
       toast.success(done);
     } catch (error) {
-      toast.error("Could not complete", errorMessage(error));
+      toast.error(t("market.error"), errorMessage(error));
     }
   };
 

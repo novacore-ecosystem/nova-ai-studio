@@ -18,4 +18,6 @@ export const common: Messages<typeof en> = {
   viewOnly: "Chỉ xem",
   noPermission: "Bạn không có quyền thực hiện thao tác này",
   needsManage: "Cần quyền quản lý để thực hiện",
+  dismiss: "Đóng thông báo",
+  name: "Tên",
 };

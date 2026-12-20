@@ -15,4 +15,6 @@ export const common = {
   viewOnly: "View only",
   noPermission: "You do not have permission for this",
   needsManage: "Needs permission to manage this",
+  dismiss: "Dismiss",
+  name: "Name",
 } as const;

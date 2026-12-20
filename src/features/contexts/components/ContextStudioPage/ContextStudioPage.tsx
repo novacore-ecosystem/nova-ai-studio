@@ -141,7 +141,9 @@ export function ContextStudioPage() {
                       </span>
                     </button>
                     {config.archived ? (
-                      <Badge variant="secondary">Archived</Badge>
+                      <Badge variant="secondary">
+                        {t("contexts.archivedBadge")}
+                      </Badge>
                     ) : null}
                   </div>
                 </li>
