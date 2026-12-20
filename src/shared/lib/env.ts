@@ -4,9 +4,9 @@ const DEV_GATEWAY_ORIGIN = "http://localhost:5000";
 
 /** Gateway origin from the server-only `API_BASE_URL`; empty when unset in production */
 export function serverApiOrigin(): string {
-    const configured = process.env.API_BASE_URL?.trim();
-    if (configured) return configured.replace(/\/+$/, "");
-    return process.env.NODE_ENV === "production" ? "" : DEV_GATEWAY_ORIGIN;
+  const configured = process.env.API_BASE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return process.env.NODE_ENV === "production" ? "" : DEV_GATEWAY_ORIGIN;
 }
 
 /**
@@ -14,12 +14,12 @@ export function serverApiOrigin(): string {
  * build can never accept a mock login even when the variable is set
  */
 export function resolveAuthMode(): AuthMode {
-    const wanted = process.env.AUTH_MODE?.trim().toLowerCase();
-    if (process.env.NODE_ENV === "production") return "tenancy";
-    return wanted === "tenancy" ? "tenancy" : "mock";
+  const wanted = process.env.AUTH_MODE?.trim().toLowerCase();
+  if (process.env.NODE_ENV === "production") return "tenancy";
+  return wanted === "tenancy" ? "tenancy" : "mock";
 }
 
 export const serverEnv = {
-    tenantClientKey: () => process.env.TENANT_CLIENT_KEY ?? "",
-    appCode: () => process.env.APP_CODE ?? "",
+  tenantClientKey: () => process.env.TENANT_CLIENT_KEY ?? "",
+  appCode: () => process.env.APP_CODE ?? "",
 };

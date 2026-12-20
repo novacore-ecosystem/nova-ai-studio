@@ -7,13 +7,13 @@ import { resolveAuthMode } from "@/shared/lib/env";
 export const dynamic = "force-dynamic";
 
 const DEMO_ACCOUNTS = [
-    { username: "admin", label: "Admin (full access)" },
-    { username: "editor", label: "Editor" },
-    { username: "viewer", label: "Viewer (read only)" },
+  { username: "admin", label: "Admin (full access)" },
+  { username: "editor", label: "Editor" },
+  { username: "viewer", label: "Viewer (read only)" },
 ];
 
 export default async function Page() {
-    if (await getServerSession()) redirect("/");
-    const demoAccounts = resolveAuthMode() === "mock" ? DEMO_ACCOUNTS : [];
-    return <LoginPage demoAccounts={demoAccounts} />;
+  if (await getServerSession()) redirect("/");
+  const demoAccounts = resolveAuthMode() === "mock" ? DEMO_ACCOUNTS : [];
+  return <LoginPage demoAccounts={demoAccounts} />;
 }

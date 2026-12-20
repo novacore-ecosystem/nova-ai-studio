@@ -1,4 +1,4 @@
 export {
-    KnowledgeToolbar,
-    type KnowledgeToolbarProps,
+  KnowledgeToolbar,
+  type KnowledgeToolbarProps,
 } from "@/features/knowledge/components/KnowledgeToolbar/KnowledgeToolbar";

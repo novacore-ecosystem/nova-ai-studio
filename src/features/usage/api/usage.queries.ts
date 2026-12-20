@@ -6,8 +6,8 @@ import { keys } from "@/shared/lib/query/keys";
 import { getServices } from "@/services/registry";
 
 export function useUsageReportQuery() {
-    return useQuery({
-        queryKey: keys.usageReport,
-        queryFn: () => getServices().insights.getUsage(),
-    });
+  return useQuery({
+    queryKey: keys.usageReport,
+    queryFn: () => getServices().insights.getUsage(),
+  });
 }

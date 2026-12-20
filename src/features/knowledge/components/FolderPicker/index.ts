@@ -1,4 +1,4 @@
 export {
-    FolderPicker,
-    folderPathLabel,
+  FolderPicker,
+  folderPathLabel,
 } from "@/features/knowledge/components/FolderPicker/FolderPicker";

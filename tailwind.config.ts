@@ -23,7 +23,10 @@ import type { Config } from "tailwindcss";
 // of import order.
 export default {
   darkMode: ["class"],
-  content: ["./src/**/*.{ts,tsx}", "../common/frontend-nextjs/packages/shadcn/src/**/*.{ts,tsx}"],
+  content: [
+    "./src/**/*.{ts,tsx}",
+    "../common/frontend-nextjs/packages/shadcn/src/**/*.{ts,tsx}",
+  ],
   theme: {
     extend: {
       colors: {
@@ -77,9 +80,11 @@ export default {
           foreground: "hsl(var(--nc-sidebar-foreground) / <alpha-value>)",
           border: "hsl(var(--nc-sidebar-border) / <alpha-value>)",
           accent: "hsl(var(--nc-sidebar-accent) / <alpha-value>)",
-          "accent-foreground": "hsl(var(--nc-sidebar-accent-foreground) / <alpha-value>)",
+          "accent-foreground":
+            "hsl(var(--nc-sidebar-accent-foreground) / <alpha-value>)",
           primary: "hsl(var(--nc-sidebar-primary) / <alpha-value>)",
-          "primary-foreground": "hsl(var(--nc-sidebar-primary-foreground) / <alpha-value>)",
+          "primary-foreground":
+            "hsl(var(--nc-sidebar-primary-foreground) / <alpha-value>)",
         },
       },
       borderRadius: {

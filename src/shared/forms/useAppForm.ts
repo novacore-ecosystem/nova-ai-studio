@@ -11,12 +11,12 @@ import type { ZodType, z } from "zod";
  * stays fully typed to the caller's schema.
  */
 export function useAppForm<TSchema extends ZodType<FieldValues>>(
-    schema: TSchema,
-    options?: Omit<UseFormProps<z.infer<TSchema>>, "resolver">) {
-    return useForm<z.infer<TSchema>>({
-        ...options,
-        resolver: zodResolver(schema as never) as UseFormProps<
-            z.infer<TSchema>
-        >["resolver"],
-    });
+  schema: TSchema,
+  options?: Omit<UseFormProps<z.infer<TSchema>>, "resolver">) {
+  return useForm<z.infer<TSchema>>({
+    ...options,
+    resolver: zodResolver(schema as never) as UseFormProps<
+      z.infer<TSchema>
+    >["resolver"],
+  });
 }

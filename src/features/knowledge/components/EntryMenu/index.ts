@@ -1,4 +1,4 @@
 export {
-    EntryMenu,
-    type EntryAction,
+  EntryMenu,
+  type EntryAction,
 } from "@/features/knowledge/components/EntryMenu/EntryMenu";

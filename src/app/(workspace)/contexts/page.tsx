@@ -5,11 +5,11 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { RequireAccess } from "@/shared/ui";
 
 export default function Page() {
-    return (
-        <RequireAccess permission={Permissions.Context.View}>
-            <Suspense>
-                <ContextStudioPage />
-            </Suspense>
-        </RequireAccess>
-    );
+  return (
+    <RequireAccess permission={Permissions.Context.View}>
+      <Suspense>
+        <ContextStudioPage />
+      </Suspense>
+    </RequireAccess>
+  );
 }
