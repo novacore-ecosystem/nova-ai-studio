@@ -3,7 +3,8 @@ import type { Messages } from "@/shared/i18n/messages/types";
 
 export const pages: Messages<typeof en> = {
   usageTitle: "Mức sử dụng",
-  usageDescription: "Mức sử dụng mô hình trong 30 ngày qua theo mô hình, ứng dụng và nhóm tác vụ.",
+  usageDescription:
+    "Mức sử dụng mô hình trong 30 ngày qua theo mô hình, ứng dụng và nhóm tác vụ.",
   usageSample: "Dữ liệu mẫu, không phải hóa đơn",
   requests: "Yêu cầu",
   tokens: "Token",
@@ -15,7 +16,8 @@ export const pages: Messages<typeof en> = {
   byApplication: "Theo ứng dụng",
   byTask: "Theo nhóm tác vụ",
   activityTitle: "Hoạt động",
-  activityDescription: "Thay đổi cấu hình, chỉnh sửa ngữ cảnh và sự kiện marketplace được ghi nhận trong không gian này.",
+  activityDescription:
+    "Thay đổi cấu hình, chỉnh sửa ngữ cảnh và sự kiện marketplace được ghi nhận trong không gian này.",
   activitySearch: "Tìm hoạt động",
   allTypes: "Mọi loại",
   noActivity: "Không có hoạt động nào khớp bộ lọc.",
@@ -29,7 +31,8 @@ export const pages: Messages<typeof en> = {
   viewAll: "Xem tất cả",
   nothingYet: "Chưa có gì",
   loginHeadline: "Một không gian cho mô hình, tri thức và ngữ cảnh dùng chung.",
-  loginIntro: "Cấu hình nhà cung cấp, sắp xếp các tệp AI của bạn dựa vào, soạn ngữ cảnh tái sử dụng và chia sẻ trong hệ sinh thái NovaCore.",
+  loginIntro:
+    "Cấu hình nhà cung cấp, sắp xếp các tệp AI của bạn dựa vào, soạn ngữ cảnh tái sử dụng và chia sẻ trong hệ sinh thái NovaCore.",
   loginWorkspace: "Không gian NovaCore",
   signIn: "Đăng nhập",
   signInHint: "Dùng tài khoản NovaCore để mở không gian làm việc.",
@@ -37,7 +40,8 @@ export const pages: Messages<typeof en> = {
   password: "Mật khẩu",
   devAccounts: "Tài khoản phát triển (đăng nhập giả lập, mật khẩu bất kỳ)",
   cfgTitle: "Nhà cung cấp & mô hình",
-  cfgDescription: "Kết nối nhà cung cấp AI, chọn các mô hình tổ chức được dùng và đặt cấu hình mặc định.",
+  cfgDescription:
+    "Kết nối nhà cung cấp AI, chọn các mô hình tổ chức được dùng và đặt cấu hình mặc định.",
   tabProviders: "Nhà cung cấp",
   tabModels: "Mô hình",
   tabDefaults: "Cấu hình mặc định",

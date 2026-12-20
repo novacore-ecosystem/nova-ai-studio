@@ -26,6 +26,7 @@ import { errorMessage } from "@/shared/lib/error-message";
 import { formatBytes, formatTokens } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
 import { TagInput } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 interface DraftEditorProps {
   /** `null` closes, `"new"` starts an empty draft */
@@ -36,6 +37,7 @@ interface DraftEditorProps {
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 
 export function DraftEditor({ draft, onClose }: DraftEditorProps) {
+  const t = useT();
   const toast = useToast();
   const files = useAllFilesQuery().data ?? [];
   const categories = usePackageCategoriesQuery().data ?? [];
@@ -71,13 +73,11 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
       setVersion(existing?.lastVersion ? bump(existing.lastVersion) : "1.0.0");
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [draft],
-  );
+    [draft]);
 
   const chosen = useMemo(
     () => files.filter(f => fileIds.includes(f.id)),
-    [files, fileIds],
-  );
+    [files, fileIds]);
   const visible = files.filter(
     f => !filter || f.name.toLowerCase().includes(filter.toLowerCase()),
   );
@@ -103,10 +103,10 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
   const saveDraft = async () => {
     try {
       await persist();
-      toast.success("Draft saved");
+      toast.success(t("market.draftSaved"));
       onClose();
     } catch (error) {
-      toast.error("Could not save the draft", errorMessage(error));
+      toast.error(t("market.draftSaveFailed"), errorMessage(error));
     }
   };
 
@@ -114,10 +114,10 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
     try {
       const saved = await persist();
       await publish.mutateAsync({ draftId: saved.id, version, notes });
-      toast.success(`Published v${version}`, "The snapshot is frozen");
+      toast.success(`Published v${version}`, t("market.frozen"));
       onClose();
     } catch (error) {
-      toast.error("Could not publish", errorMessage(error));
+      toast.error(t("market.publishFailed"), errorMessage(error));
     }
   };
 
@@ -131,20 +131,17 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
           <>
             <DialogHeader>
               <DialogTitle>
-                {existing ? "Edit draft" : "New package draft"}
+                {existing ? t("market.editDraft") : t("market.newDraft")}
               </DialogTitle>
-              <DialogDescription>
-                Choose files and describe the package. Nothing is shared until
-                you publish.
-              </DialogDescription>
+              <DialogDescription>{t("market.draftHint")}</DialogDescription>
             </DialogHeader>
             <div className="grid max-h-[60vh] gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
               <label className="space-y-1 text-sm">
-                <span className="font-medium">Name</span>
+                <span className="font-medium">{t("market.name")}</span>
                 <Input value={name} onChange={e => setName(e.target.value)} />
               </label>
               <div className="space-y-1 text-sm">
-                <span className="font-medium">Category</span>
+                <span className="font-medium">{t("market.category")}</span>
                 <Select
                   value={category}
                   onValueChange={setCategory}
@@ -155,7 +152,9 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
                 />
               </div>
               <label className="space-y-1 text-sm sm:col-span-2">
-                <span className="font-medium">Description</span>
+                <span className="font-medium">
+                  {t("market.descriptionLabel")}
+                </span>
                 <Textarea
                   rows={2}
                   value={description}
@@ -163,7 +162,7 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
                 />
               </label>
               <div className="space-y-1 text-sm sm:col-span-2">
-                <span className="font-medium">Tags</span>
+                <span className="font-medium">{t("market.tags")}</span>
                 <TagInput value={tags} onChange={setTags} />
               </div>
               <label className="space-y-1 text-sm sm:col-span-2">
@@ -176,14 +175,20 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
               </label>
               <div className="space-y-1 text-sm sm:col-span-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium">Files ({fileIds.length})</span>
+                  <span className="font-medium">
+                    {t("market.filesCount", { count: fileIds.length })}
+                  </span>
                   <span className="text-xs text-muted-foreground">
-                    {formatBytes(totalBytes)}, about{" "}
-                    {formatTokens(approxTokens)} tokens
+                    {t(
+"market.sizeTokens",
+{
+                      size: formatBytes(totalBytes),
+                      tokens: formatTokens(approxTokens),
+                    })}
                   </span>
                 </div>
                 <Input
-                  placeholder="Filter files"
+                  placeholder={t("market.filterFiles")}
                   value={filter}
                   onChange={e => setFilter(e.target.value)}
                 />
@@ -209,14 +214,14 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={onClose}>
-                Cancel
+                {t("market.cancel")}
               </Button>
               <Button
                 variant="outline"
                 onClick={saveDraft}
                 disabled={!name.trim() || busy}
               >
-                Save draft
+                {t("market.saveDraft")}
               </Button>
               <Button
                 onClick={() => setStep("publish")}
@@ -224,21 +229,20 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
                   !name.trim() || !description.trim() || fileIds.length === 0
                 }
               >
-                Publish...
+                {t("market.publishDots")}
               </Button>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Publish {name}</DialogTitle>
+              <DialogTitle>{t("market.publishTitle", { name })}</DialogTitle>
               <DialogDescription>
-                Publishing freezes a snapshot of {fileIds.length} files. Later
-                edits to the files do not change this version.
+                {t("market.publishHint", { count: fileIds.length })}
               </DialogDescription>
             </DialogHeader>
             <label className="space-y-1 text-sm">
-              <span className="font-medium">Version</span>
+              <span className="font-medium">{t("market.version")}</span>
               <Input
                 className="w-40"
                 value={version}
@@ -246,12 +250,12 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
               />
               {versionInvalid ? (
                 <span className="block text-xs text-destructive">
-                  Use a version like 1.0.0
+                  {t("market.versionInvalid")}
                 </span>
               ) : null}
             </label>
             <label className="space-y-1 text-sm">
-              <span className="font-medium">Release notes</span>
+              <span className="font-medium">{t("market.releaseNotes")}</span>
               <Textarea
                 rows={3}
                 value={notes}
@@ -264,10 +268,12 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
                 onClick={() => setStep("edit")}
                 disabled={busy}
               >
-                Back
+                {t("market.back")}
               </Button>
               <Button onClick={publishNow} disabled={versionInvalid || busy}>
-                {busy ? "Publishing..." : `Publish v${version}`}
+                {busy
+                  ? t("market.publishing")
+                  : t("market.publishVersion", { version })}
               </Button>
             </DialogFooter>
           </>

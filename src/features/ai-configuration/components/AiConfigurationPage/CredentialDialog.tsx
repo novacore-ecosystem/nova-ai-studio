@@ -48,8 +48,7 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
       await save.mutateAsync({ provider: provider.key, secret, baseUrl });
       toast.success(
         t("aicfg.keySaved", { name: provider.name }),
-        t("aicfg.keySaveNote"),
-      );
+        t("aicfg.keySaveNote"));
       close();
     } catch {
       // shown inline below
@@ -70,7 +69,11 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
           </DialogTitle>
           <DialogDescription>
             {replacing
-              ? t("aicfg.replaceNote", { hint: provider?.credential.hint ?? "" })
+              ? t(
+"aicfg.replaceNote",
+{
+                  hint: provider?.credential.hint ?? "",
+                })
               : t("aicfg.writeOnly")}
           </DialogDescription>
         </DialogHeader>
@@ -84,10 +87,7 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
               placeholder={t("aicfg.pasteKey")}
             />
           </FormField>
-          <FormField
-            label={t("aicfg.endpoint")}
-            htmlFor="provider-base-url"
-          >
+          <FormField label={t("aicfg.endpoint")} htmlFor="provider-base-url">
             <Input
               id="provider-base-url"
               value={baseUrl}

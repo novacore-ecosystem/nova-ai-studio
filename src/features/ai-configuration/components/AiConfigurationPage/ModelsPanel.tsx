@@ -35,16 +35,18 @@ export function ModelsPanel() {
   const [search, setSearch] = useState("");
   const [provider, setProvider] = useState("all");
 
-  const rows = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return (models.data ?? []).filter(
-      m =>
-        (provider === "all" || m.provider === provider) &&
+  const rows = useMemo(
+    () => {
+      const term = search.trim().toLowerCase();
+      return (models.data ?? []).filter(
+        m =>
+          (provider === "all" || m.provider === provider) &&
         (!term ||
           m.displayName.toLowerCase().includes(term) ||
           m.model.toLowerCase().includes(term)),
-    );
-  }, [models.data, search, provider]);
+      );
+    },
+    [models.data, search, provider]);
 
   const providerName = (key: string) =>
     providers.data?.find(p => p.key === key)?.name ?? key;
@@ -103,7 +105,12 @@ export function ModelsPanel() {
           {
             id: "tier",
             header: t("aicfg.colTier"),
-            cell: m => <StatusBadge label={t(`aicfg.tier${m.tier}`)} tone={TIER_TONE[m.tier]} />,
+            cell: m => (
+              <StatusBadge
+                label={t(`aicfg.tier${m.tier}`)}
+                tone={TIER_TONE[m.tier]}
+              />
+            ),
           },
           {
             id: "capabilities",
@@ -121,7 +128,8 @@ export function ModelsPanel() {
           {
             id: "context",
             header: t("aicfg.colContext"),
-            cell: m => t("aicfg.tokShort", { count: formatCompact(m.contextWindow) }),
+            cell: m =>
+              t("aicfg.tokShort", { count: formatCompact(m.contextWindow) }),
           },
           {
             id: "price",
@@ -149,9 +157,7 @@ export function ModelsPanel() {
           },
         ]}
       />
-      <p className="text-xs text-muted-foreground">
-        {t("aicfg.catalogNote")}
-      </p>
+      <p className="text-xs text-muted-foreground">{t("aicfg.catalogNote")}</p>
     </div>
   );
 }

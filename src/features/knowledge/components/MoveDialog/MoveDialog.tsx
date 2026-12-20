@@ -27,8 +27,7 @@ interface MoveDialogProps {
   onClose: () => void;
   onMove: (
     items: { fileIds: string[]; folderIds: string[] },
-    target: string | null,
-  ) => Promise<void>;
+    target: string | null) => Promise<void>;
 }
 
 export function MoveDialog({
@@ -47,9 +46,11 @@ export function MoveDialog({
   const [target, setTarget] = useState<string | null>(currentFolderId);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (entries) setTarget(currentFolderId);
-  }, [entries, currentFolderId]);
+  useEffect(
+    () => {
+      if (entries) setTarget(currentFolderId);
+    },
+    [entries, currentFolderId]);
 
   const moved = entries ? splitKeys(entries.map(entryKey)) : null;
   const blocked =

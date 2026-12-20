@@ -54,8 +54,7 @@ function pickByTier(
   input: ResolutionInput,
   tier: ModelTier,
   source: CredentialSource,
-  preferredProvider: string | null,
-): ModelDefinition | undefined {
+  preferredProvider: string | null): ModelDefinition | undefined {
   const usable = input.models.filter(m => {
     const provider = input.providers.find(p => p.key === m.provider);
     return m.enabled && provider?.enabled && canServe(provider, source);
@@ -74,8 +73,7 @@ function pickByTier(
 function inspect(
   input: ResolutionInput,
   selection: ModelSelection,
-  model: ModelDefinition | undefined,
-): ResolutionIssue[] {
+  model: ModelDefinition | undefined): ResolutionIssue[] {
   const issues: ResolutionIssue[] = [];
   const provider = input.providers.find(
     p => p.key === (model?.provider ?? selection.provider),
@@ -132,8 +130,7 @@ function resolveSelection(
   input: ResolutionInput,
   selection: ModelSelection,
   level: ResolutionLevel,
-  profile: TaskProfile | undefined,
-): Resolution {
+  profile: TaskProfile | undefined): Resolution {
   const named = selection.model
     ? input.models.find(
         m => m.model === selection.model && m.provider === selection.provider,
@@ -148,8 +145,7 @@ function resolveSelection(
           input,
           tier,
           selection.credentialSource,
-          selection.provider,
-        ));
+          selection.provider));
 
   return {
     level,
@@ -181,15 +177,13 @@ export function resolveTenantDefault(input: ResolutionInput): Resolution {
     input,
     selection,
     hasDefault ? "tenant" : "platform",
-    undefined,
-  );
+    undefined);
 }
 
 export function profileOf(
   input: ResolutionInput,
   application: string,
-  feature: string,
-): TaskProfile | undefined {
+  feature: string): TaskProfile | undefined {
   const key = input.applications
     .find(a => a.key === application)
     ?.features.find(f => f.key === feature)?.profile;
@@ -200,34 +194,48 @@ export function profileOf(
 export function resolveFeature(
   input: ResolutionInput,
   application: string,
-  feature: string,
-): Resolution {
+  feature: string): Resolution {
   const profile = profileOf(input, application, feature);
   const own = input.overrides.find(
     o => o.application === application && o.feature === feature,
   );
-  if (own) return resolveSelection(input, own.selection, "function", profile);
+  if (own) return resolveSelection(
+    input,
+    own.selection,
+    "function",
+    profile);
 
   const app = input.overrides.find(
     o => o.application === application && o.feature === ANY_FEATURE,
   );
   if (app)
-    return resolveSelection(input, app.selection, "application", profile);
+    return resolveSelection(
+      input,
+      app.selection,
+      "application",
+      profile);
 
   const tenant = resolveTenantDefault(input);
-  return resolveSelection(input, tenant.selection, tenant.level, profile);
+  return resolveSelection(
+    input,
+    tenant.selection,
+    tenant.level,
+    profile);
 }
 
 /** Effective configuration of an application when no feature is named */
 export function resolveApplication(
   input: ResolutionInput,
-  application: string,
-): Resolution {
+  application: string): Resolution {
   const app = input.overrides.find(
     o => o.application === application && o.feature === ANY_FEATURE,
   );
   if (app)
-    return resolveSelection(input, app.selection, "application", undefined);
+    return resolveSelection(
+      input,
+      app.selection,
+      "application",
+      undefined);
   return resolveTenantDefault(input);
 }
 

@@ -17,14 +17,17 @@ export const aicfg: Messages<typeof en> = {
   addKey: "Thêm khóa",
   checkKey: "Kiểm tra khóa (giả lập)",
   remove: "Gỡ",
-  removeDescription: "Các chức năng định tuyến tới nhà cung cấp này bằng khóa của bạn sẽ ngừng hoạt động cho đến khi lưu khóa khác.",
+  removeDescription:
+    "Các chức năng định tuyến tới nhà cung cấp này bằng khóa của bạn sẽ ngừng hoạt động cho đến khi lưu khóa khác.",
   removeKey: "Gỡ khóa",
   saved: "Đã lưu cấu hình mặc định",
   saveFailed: "Không thể lưu",
   tenantDefault: "Mặc định của tổ chức",
-  tenantDefaultNote: "Dùng cho mọi ứng dụng và chức năng không có ghi đè riêng.",
+  tenantDefaultNote:
+    "Dùng cho mọi ứng dụng và chức năng không có ghi đè riêng.",
   fallback: "Dự phòng",
-  fallbackNote: "Dùng khi mô hình đang áp dụng lỗi hoặc nhà cung cấp của nó không khả dụng.",
+  fallbackNote:
+    "Dùng khi mô hình đang áp dụng lỗi hoặc nhà cung cấp của nó không khả dụng.",
   enableFallback: "Bật dự phòng",
   fallbackProvider: "Nhà cung cấp dự phòng",
   chooseProvider: "Chọn nhà cung cấp",
@@ -35,7 +38,8 @@ export const aicfg: Messages<typeof en> = {
   unsaved: "Chưa lưu thay đổi",
   viewOnly: "Bạn chỉ xem được cấu hình này, không thể thay đổi.",
   status: "Trạng thái cấu hình",
-  previewNote: "Xem trước bản nháp ở trên. Thứ tự ưu tiên: ghi đè chức năng, ghi đè ứng dụng, mặc định tổ chức, mặc định nền tảng.",
+  previewNote:
+    "Xem trước bản nháp ở trên. Thứ tự ưu tiên: ghi đè chức năng, ghi đè ứng dụng, mặc định tổ chức, mặc định nền tảng.",
   searchModels: "Tìm mô hình",
   allProviders: "Mọi nhà cung cấp",
   catalogError: "Không tải được danh mục mô hình",
@@ -46,13 +50,15 @@ export const aicfg: Messages<typeof en> = {
   colContext: "Ngữ cảnh",
   colPrice: "Giá mỗi 1M token (vào / ra)",
   colAvailable: "Khả dụng",
-  catalogNote: "Danh mục được dùng chung bởi nền tảng. Giá theo danh mục và không phải cam kết thanh toán.",
+  catalogNote:
+    "Danh mục được dùng chung bởi nền tảng. Giá theo danh mục và không phải cam kết thanh toán.",
   keySaveNote: "Hãy chạy kiểm tra để xác nhận khóa hoạt động",
   writeOnly: "Khóa chỉ ghi: đã lưu thì không thể hiển thị lại.",
   apiKey: "Khóa API",
   pasteKey: "Dán khóa",
   endpoint: "Endpoint tùy chỉnh (tùy chọn)",
-  prototypeNote: "Lưu ý bản mẫu: không có gì được gửi đi. Chỉ giữ bốn ký tự cuối để nhận ra khóa.",
+  prototypeNote:
+    "Lưu ý bản mẫu: không có gì được gửi đi. Chỉ giữ bốn ký tự cuối để nhận ra khóa.",
   cancel: "Hủy",
   saveKey: "Lưu khóa",
   credentialSource: "Nguồn khóa",
@@ -70,7 +76,8 @@ export const aicfg: Messages<typeof en> = {
   keySaved: "Đã lưu khóa {{name}}",
   replaceTitle: "Thay khóa {{name}}",
   addTitle: "Thêm khóa {{name}}",
-  replaceNote: "Khóa đã lưu kết thúc bằng {{hint}} vẫn được ẩn. Lưu sẽ thay thế khóa này.",
+  replaceNote:
+    "Khóa đã lưu kết thúc bằng {{hint}} vẫn được ẩn. Lưu sẽ thay thế khóa này.",
   savedAt: "Đã lưu {{date}}",
   tokShort: "{{count}} token",
   disabledSuffix: "{{name}} (đã tắt)",

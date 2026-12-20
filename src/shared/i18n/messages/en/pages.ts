@@ -1,6 +1,7 @@
 export const pages = {
   usageTitle: "Usage",
-  usageDescription: "Model usage over the last 30 days by model, application and task category.",
+  usageDescription:
+    "Model usage over the last 30 days by model, application and task category.",
   usageSample: "Sample data, not a billing record",
   requests: "Requests",
   tokens: "Tokens",
@@ -12,7 +13,8 @@ export const pages = {
   byApplication: "By application",
   byTask: "By task category",
   activityTitle: "Activity",
-  activityDescription: "Configuration changes, context edits and marketplace events recorded in this workspace.",
+  activityDescription:
+    "Configuration changes, context edits and marketplace events recorded in this workspace.",
   activitySearch: "Search activity",
   allTypes: "All types",
   noActivity: "No activity matches the filters.",
@@ -26,7 +28,8 @@ export const pages = {
   viewAll: "View all",
   nothingYet: "Nothing yet",
   loginHeadline: "One workspace for models, knowledge and shared contexts.",
-  loginIntro: "Configure providers, organise the files your AI relies on, compose reusable contexts and share them across the NovaCore ecosystem.",
+  loginIntro:
+    "Configure providers, organise the files your AI relies on, compose reusable contexts and share them across the NovaCore ecosystem.",
   loginWorkspace: "NovaCore workspace",
   signIn: "Sign in",
   signInHint: "Use your NovaCore account to open the workspace.",
@@ -34,7 +37,8 @@ export const pages = {
   password: "Password",
   devAccounts: "Development accounts (mock sign-in, any password)",
   cfgTitle: "Providers & models",
-  cfgDescription: "Connect AI providers, pick the models your tenant may use and set the default configuration.",
+  cfgDescription:
+    "Connect AI providers, pick the models your tenant may use and set the default configuration.",
   tabProviders: "Providers",
   tabModels: "Models",
   tabDefaults: "Default configuration",

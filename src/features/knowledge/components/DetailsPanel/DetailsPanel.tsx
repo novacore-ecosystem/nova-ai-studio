@@ -95,7 +95,9 @@ function Body({
           {t("knowledge.details.updated")}
         </dt>
         <dd>
-          {t("knowledge.details.updatedBy", {
+          {t(
+"knowledge.details.updatedBy",
+{
             when: formatDateTime(file.updatedAt),
             who: file.updatedBy,
           })}

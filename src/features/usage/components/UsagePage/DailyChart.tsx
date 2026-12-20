@@ -36,14 +36,18 @@ export function DailyChart({
   return (
     <figure className="space-y-3">
       <figcaption className="flex items-baseline justify-between text-sm">
-        <span className="font-medium">{t("pages.perDay", { metric: t(LABEL[metric]) })}</span>
+        <span className="font-medium">
+          {t("pages.perDay", { metric: t(LABEL[metric]) })}
+        </span>
         <span className="text-muted-foreground">
           {t("pages.lastDay", { value: show(metric, latest) })}
         </span>
       </figcaption>
       <div
         role="img"
-        aria-label={t("pages.perDayAria", {
+        aria-label={t(
+"pages.perDayAria",
+{
           metric: t(LABEL[metric]),
           days: days.length,
         })}

@@ -16,10 +16,12 @@ interface ComposedPreviewProps {
 /** Preview recomputes after the draft stops changing for a moment */
 function useDebounced<T>(value: T, ms: number): T {
   const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const handle = setTimeout(() => setDebounced(value), ms);
-    return () => clearTimeout(handle);
-  }, [value, ms]);
+  useEffect(
+    () => {
+      const handle = setTimeout(() => setDebounced(value), ms);
+      return () => clearTimeout(handle);
+    },
+    [value, ms]);
   return debounced;
 }
 
@@ -40,7 +42,9 @@ export function ComposedPreview({ input }: ComposedPreviewProps) {
       <div>
         <div className="mb-1 flex justify-between text-sm">
           <span>
-            {t("contexts.tokensOf", {
+            {t(
+"contexts.tokensOf",
+{
               used: formatTokens(composed.totalTokens),
               budget: formatTokens(composed.budget),
             })}

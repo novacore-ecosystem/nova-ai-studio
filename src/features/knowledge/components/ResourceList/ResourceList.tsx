@@ -231,14 +231,18 @@ function TableView(props: ResourceListProps) {
                     className="px-3 py-2"
                     onClick={event => {
                       event.stopPropagation();
-                      props.onSelect(key, {
+                      props.onSelect(
+key,
+{
                         shift: event.shiftKey,
                         toggle: true,
                       });
                     }}
                   >
                     <Checkbox
-                      aria-label={t("knowledge.list.selectRow", {
+                      aria-label={t(
+"knowledge.list.selectRow",
+{
                         name: entry.name,
                       })}
                       checked={selected}
@@ -347,14 +351,18 @@ function GridView(props: ResourceListProps) {
                 className="absolute left-2 top-2"
                 onClick={event => {
                   event.stopPropagation();
-                  props.onSelect(key, {
+                  props.onSelect(
+key,
+{
                     shift: event.shiftKey,
                     toggle: true,
                   });
                 }}
               >
                 <Checkbox
-                  aria-label={t("knowledge.list.selectRow", {
+                  aria-label={t(
+"knowledge.list.selectRow",
+{
                     name: entry.name,
                   })}
                   checked={selected}

@@ -78,7 +78,12 @@ export function ActivityPage() {
           {
             id: "type",
             header: t("pages.colType"),
-            cell: e => <StatusBadge label={t(`pages.kind${e.kind}`)} tone={KIND_TONE[e.kind]} />,
+            cell: e => (
+              <StatusBadge
+                label={t(`pages.kind${e.kind}`)}
+                tone={KIND_TONE[e.kind]}
+              />
+            ),
           },
           {
             id: "action",

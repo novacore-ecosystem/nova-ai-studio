@@ -53,12 +53,14 @@ export function ContextEditor({
   );
 
   // Draft restarts whenever another context or a newer saved version is shown
-  useEffect(() => {
-    setDescription(configuration.description);
-    setInstructions(configuration.instructions);
-    setSelectors(configuration.selectors);
-    setBudget(configuration.maxTokens ? String(configuration.maxTokens) : "");
-  }, [configuration]);
+  useEffect(
+    () => {
+      setDescription(configuration.description);
+      setInstructions(configuration.instructions);
+      setSelectors(configuration.selectors);
+      setBudget(configuration.maxTokens ? String(configuration.maxTokens) : "");
+    },
+    [configuration]);
 
   const maxTokens = budget.trim() ? Number(budget) : null;
   const budgetInvalid =
@@ -70,8 +72,7 @@ export function ContextEditor({
       instructions !== configuration.instructions ||
       maxTokens !== configuration.maxTokens ||
       JSON.stringify(selectors) !== JSON.stringify(configuration.selectors),
-    [description, instructions, maxTokens, selectors, configuration],
-  );
+    [description, instructions, maxTokens, selectors, configuration]);
 
   const draft = useMemo(
     () => ({
@@ -79,8 +80,7 @@ export function ContextEditor({
       selectors,
       maxTokens: budgetInvalid ? null : maxTokens,
     }),
-    [instructions, selectors, maxTokens, budgetInvalid],
-  );
+    [instructions, selectors, maxTokens, budgetInvalid]);
 
   const run = async (action: () => Promise<unknown>, done: string) => {
     try {
@@ -104,8 +104,7 @@ export function ContextEditor({
             maxTokens: draft.maxTokens,
           },
         }),
-      t("contexts.savedVersion"),
-    );
+      t("contexts.savedVersion"));
 
   return (
     <div className="space-y-4">
@@ -155,8 +154,7 @@ export function ContextEditor({
                   }),
                 configuration.archived
                   ? t("contexts.restored")
-                  : t("contexts.archived"),
-              )
+                  : t("contexts.archived"))
             }
           >
             {configuration.archived ? (

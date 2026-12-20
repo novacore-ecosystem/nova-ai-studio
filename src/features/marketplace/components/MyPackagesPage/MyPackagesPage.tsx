@@ -26,8 +26,10 @@ import { useCan, useSessionUser } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 export function MyPackagesPage() {
+  const t = useT();
   const toast = useToast();
   const user = useSessionUser();
   const canShare = useCan()(Permissions.Marketplace.Share);
@@ -55,15 +57,15 @@ export function MyPackagesPage() {
   return (
     <>
       <PageHeader
-        title="My packages"
-        description="Bundle files into packages other teams can import. Published versions are frozen snapshots."
+        title={t("market.myTitle")}
+        description={t("market.myDescription")}
         actions={
           <Button
             size="sm"
             disabled={!canShare}
             onClick={() => setEditing("new")}
           >
-            <Plus className="size-4" /> New package
+            <Plus className="size-4" /> {t("market.newPackage")}
           </Button>
         }
       />
@@ -73,11 +75,11 @@ export function MyPackagesPage() {
       ) : null}
 
       <section className="mb-8 space-y-2">
-        <h2 className="font-semibold">Drafts</h2>
+        <h2 className="font-semibold">{t("market.drafts")}</h2>
         {openDrafts.length === 0 && drafts.data ? (
           <EmptyState
-            title="No drafts"
-            description="Start a package from files in your Knowledge Hub."
+            title={t("market.noDrafts")}
+            description={t("market.noDraftsHint")}
           />
         ) : null}
         <ul className="space-y-1.5">
@@ -89,10 +91,10 @@ export function MyPackagesPage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{draft.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {draft.fileIds.length} files · edited{" "}
+                  {t("market.draftMeta", { count: draft.fileIds.length })}{" "}
                   <RelativeTime date={draft.updatedAt} />
                   {draft.lastVersion
-                    ? ` · last published v${draft.lastVersion}`
+                    ? t("market.lastPublished", { version: draft.lastVersion })
                     : ""}
                 </p>
               </div>
@@ -102,15 +104,17 @@ export function MyPackagesPage() {
                 disabled={!canShare}
                 onClick={() => setEditing(draft)}
               >
-                <Pencil className="size-4" /> Edit
+                <Pencil className="size-4" /> {t("market.edit")}
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={`Delete draft ${draft.name}`}
+                aria-label={t("market.deleteDraft", { name: draft.name })}
                 disabled={!canShare}
                 onClick={() =>
-                  run(() => deleteDraft.mutateAsync(draft.id), "Draft deleted")
+                  run(
+                    () => deleteDraft.mutateAsync(draft.id),
+                    t("market.draftDeleted"))
                 }
               >
                 <Trash2 className="size-4" />
@@ -121,9 +125,9 @@ export function MyPackagesPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">Published</h2>
+        <h2 className="font-semibold">{t("market.published")}</h2>
         {mine.length === 0 && packages.data ? (
-          <EmptyState title="Nothing published yet" />
+          <EmptyState title={t("market.nothingPublished")} />
         ) : null}
         <ul className="space-y-1.5">
           {mine.map(pkg => {
@@ -144,18 +148,25 @@ export function MyPackagesPage() {
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {pkg.versions.length} versions · {pkg.importCount} imports
+                    {t(
+"market.versionsImports",
+{
+                      versions: pkg.versions.length,
+                      imports: pkg.importCount,
+                    })}
                   </p>
                 </div>
                 <Badge variant={withdrawn ? "secondary" : "success"}>
-                  {withdrawn ? "Unpublished" : "Listed"}
+                  {withdrawn ? "Unpublished" : t("market.listed")}
                 </Badge>
                 {pending > 0 ? (
                   <Link
                     href="/marketplace/requests"
                     className="text-xs underline"
                   >
-                    {pending} pending {pending === 1 ? "request" : "requests"}
+                    {pending === 1
+                      ? t("market.pendingOne", { count: pending })
+                      : t("market.pendingMany", { count: pending })}
                   </Link>
                 ) : null}
                 <Button
@@ -169,19 +180,16 @@ export function MyPackagesPage() {
                           id: pkg.id,
                           withdrawn: !withdrawn,
                         }),
-                      withdrawn
-                        ? "Package listed again"
-                        : "Package unpublished",
-                    )
+                      withdrawn ? t("market.relisted") : t("market.withdrawn"))
                   }
                 >
                   {withdrawn ? (
                     <>
-                      <Eye className="size-4" /> Relist
+                      <Eye className="size-4" /> {t("market.relist")}
                     </>
                   ) : (
                     <>
-                      <EyeOff className="size-4" /> Unpublish
+                      <EyeOff className="size-4" /> {t("market.unpublish")}
                     </>
                   )}
                 </Button>
@@ -190,8 +198,7 @@ export function MyPackagesPage() {
           })}
         </ul>
         <p className="text-xs text-muted-foreground">
-          Unpublishing hides the package from the marketplace. Teams that
-          already imported it keep their copy.
+          {t("market.unpublishNote")}
         </p>
       </section>
 

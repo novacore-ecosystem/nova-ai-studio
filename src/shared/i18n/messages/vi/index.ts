@@ -1,3 +1,4 @@
+import { market } from "@/shared/i18n/messages/vi/market";
 import { aicfg } from "@/shared/i18n/messages/vi/aicfg";
 import { pages } from "@/shared/i18n/messages/vi/pages";
 import { overview } from "@/shared/i18n/messages/vi/overview";
@@ -22,4 +23,5 @@ export const vi: Messages<typeof en> = {
   overview,
   pages,
   aicfg,
+  market,
 };

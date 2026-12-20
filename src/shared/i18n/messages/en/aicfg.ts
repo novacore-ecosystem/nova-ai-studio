@@ -14,14 +14,17 @@ export const aicfg = {
   addKey: "Add key",
   checkKey: "Check key (simulated)",
   remove: "Remove",
-  removeDescription: "Features routed to this provider with your own key will stop working until another key is saved.",
+  removeDescription:
+    "Features routed to this provider with your own key will stop working until another key is saved.",
   removeKey: "Remove key",
   saved: "Default configuration saved",
   saveFailed: "Could not save",
   tenantDefault: "Tenant default",
-  tenantDefaultNote: "Used by every application and feature that has no override of its own.",
+  tenantDefaultNote:
+    "Used by every application and feature that has no override of its own.",
   fallback: "Fallback",
-  fallbackNote: "Used when the effective model fails or its provider is unavailable.",
+  fallbackNote:
+    "Used when the effective model fails or its provider is unavailable.",
   enableFallback: "Enable fallback",
   fallbackProvider: "Fallback provider",
   chooseProvider: "Choose provider",
@@ -32,7 +35,8 @@ export const aicfg = {
   unsaved: "Unsaved changes",
   viewOnly: "You can view this configuration but not change it.",
   status: "Configuration status",
-  previewNote: "Preview of the draft above. Order of precedence: function override, application override, tenant default, platform default.",
+  previewNote:
+    "Preview of the draft above. Order of precedence: function override, application override, tenant default, platform default.",
   searchModels: "Search models",
   allProviders: "All providers",
   catalogError: "Could not load the model catalog",
@@ -43,13 +47,16 @@ export const aicfg = {
   colContext: "Context",
   colPrice: "Price per 1M tok (in / out)",
   colAvailable: "Available",
-  catalogNote: "The catalog is shared by the platform. Prices are listed by the catalog and are not a billing guarantee.",
+  catalogNote:
+    "The catalog is shared by the platform. Prices are listed by the catalog and are not a billing guarantee.",
   keySaveNote: "Run a check to confirm it works",
-  writeOnly: "The key is write-only: once saved it can never be displayed again.",
+  writeOnly:
+    "The key is write-only: once saved it can never be displayed again.",
   apiKey: "API key",
   pasteKey: "Paste the key",
   endpoint: "Custom endpoint (optional)",
-  prototypeNote: "Prototype note: nothing is sent anywhere. Only the last four characters are kept to recognise the key.",
+  prototypeNote:
+    "Prototype note: nothing is sent anywhere. Only the last four characters are kept to recognise the key.",
   cancel: "Cancel",
   saveKey: "Save key",
   credentialSource: "Credential source",
@@ -67,7 +74,8 @@ export const aicfg = {
   keySaved: "{{name}} key saved",
   replaceTitle: "Replace {{name}} key",
   addTitle: "Add {{name}} key",
-  replaceNote: "The saved key ending {{hint}} stays hidden. Saving replaces it.",
+  replaceNote:
+    "The saved key ending {{hint}} stays hidden. Saving replaces it.",
   savedAt: "Saved {{date}}",
   tokShort: "{{count}} tok",
   disabledSuffix: "{{name}} (disabled)",

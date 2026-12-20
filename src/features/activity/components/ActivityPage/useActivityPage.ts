@@ -20,18 +20,20 @@ export function useActivityPage() {
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState<ActivityKind | "all">("all");
 
-  const events = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return (query.data ?? []).filter(e => {
-      if (kind !== "all" && e.kind !== kind) return false;
+  const events = useMemo(
+    () => {
+      const term = search.trim().toLowerCase();
+      return (query.data ?? []).filter(e => {
+        if (kind !== "all" && e.kind !== kind) return false;
 
-      if (!term) return true;
+        if (!term) return true;
 
-      return [e.action, e.target, e.actor, e.detail].some(v =>
-        v.toLowerCase().includes(term),
-      );
-    });
-  }, [query.data, search, kind]);
+        return [e.action, e.target, e.actor, e.detail].some(v =>
+          v.toLowerCase().includes(term),
+        );
+      });
+    },
+    [query.data, search, kind]);
 
   return {
     events,

@@ -15,7 +15,9 @@ export function BreakdownList({ rows }: { rows: UsageBreakdownRow[] }) {
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="truncate font-medium">{row.label}</span>
             <span className="shrink-0 text-xs text-muted-foreground">
-              {t("pages.reqShort", {
+              {t(
+"pages.reqShort",
+{
                 requests: formatCompact(row.requests),
                 tokens: formatCompact(row.tokens),
                 cost: formatMoney(row.cost),

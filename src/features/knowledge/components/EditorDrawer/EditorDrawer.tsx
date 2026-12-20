@@ -56,18 +56,22 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
   const original = content.data ?? "";
   const dirty = !!file && content.isSuccess && text !== original;
 
-  useEffect(() => {
-    if (content.isSuccess) setText(content.data);
-    setNote("");
-  }, [content.isSuccess, content.data, file?.id]);
+  useEffect(
+    () => {
+      if (content.isSuccess) setText(content.data);
+      setNote("");
+    },
+    [content.isSuccess, content.data, file?.id]);
 
-  useEffect(() => {
-    if (!dirty) return;
+  useEffect(
+    () => {
+      if (!dirty) return;
 
-    const guard = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", guard);
-    return () => window.removeEventListener("beforeunload", guard);
-  }, [dirty]);
+      const guard = (event: BeforeUnloadEvent) => event.preventDefault();
+      window.addEventListener("beforeunload", guard);
+      return () => window.removeEventListener("beforeunload", guard);
+    },
+    [dirty]);
 
   const submit = async () => {
     if (!file || !dirty) return;
@@ -80,8 +84,7 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
       });
       toast.success(
         t("knowledge.dialogs.saved", { name: file.name }),
-        t("knowledge.dialogs.version", { version: saved.currentVersion }),
-      );
+        t("knowledge.dialogs.version", { version: saved.currentVersion }));
       setNote("");
     } catch (error) {
       toast.error(t("knowledge.dialogs.saveFailed"), errorMessage(error));
@@ -109,7 +112,9 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
               ) : null}
             </SheetTitle>
             <SheetDescription>
-              {t("knowledge.dialogs.savingCreates", {
+              {t(
+"knowledge.dialogs.savingCreates",
+{
                 version: (file?.currentVersion ?? 0) + 1,
               })}
             </SheetDescription>
@@ -153,7 +158,9 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
           <DialogHeader>
             <DialogTitle>{t("knowledge.dialogs.discardTitle")}</DialogTitle>
             <DialogDescription>
-              {t("knowledge.dialogs.discardDescription", {
+              {t(
+"knowledge.dialogs.discardDescription",
+{
                 name: file?.name ?? "",
               })}
             </DialogDescription>

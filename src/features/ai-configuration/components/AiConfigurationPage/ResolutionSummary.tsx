@@ -31,7 +31,9 @@ export function ResolutionSummary({ resolution }: { resolution: Resolution }) {
         />
         {resolution.modelFromTier ? (
           <span className="text-xs text-muted-foreground">
-            {t("ai.summary.pickedFromTier", {
+            {t(
+"ai.summary.pickedFromTier",
+{
               tier: resolution.selection.tier ?? resolution.profile?.tier ?? "",
             })}
           </span>

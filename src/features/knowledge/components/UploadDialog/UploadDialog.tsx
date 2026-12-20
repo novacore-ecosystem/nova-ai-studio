@@ -91,8 +91,7 @@ export function UploadDialog({
       if (initialFiles.length) addFiles(initialFiles);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [open],
-  );
+    [open]);
 
   const send = async (item: QueueItem) => {
     patch(item.id, { status: "uploading", percent: 0, error: "" });
@@ -133,7 +132,9 @@ export function UploadDialog({
         <DialogHeader>
           <DialogTitle>{t("knowledge.dialogs.uploadTitle")}</DialogTitle>
           <DialogDescription>
-            {t("knowledge.dialogs.uploadingTo", {
+            {t(
+"knowledge.dialogs.uploadingTo",
+{
               path: folderPathLabel(folders, folderId, t),
             })}
           </DialogDescription>
@@ -207,7 +208,9 @@ export function UploadDialog({
                   {item.status === "failed" ? (
                     <button
                       type="button"
-                      aria-label={t("knowledge.dialogs.retry", {
+                      aria-label={t(
+"knowledge.dialogs.retry",
+{
                         name: item.file.name,
                       })}
                       onClick={() => send(item)}

@@ -41,12 +41,16 @@ export function LoginPage({ demoAccounts }: LoginPageProps) {
             {t("pages.loginIntro")}
           </p>
         </div>
-        <p className="text-xs text-sidebar-foreground/60">{t("pages.loginWorkspace")}</p>
+        <p className="text-xs text-sidebar-foreground/60">
+          {t("pages.loginWorkspace")}
+        </p>
       </div>
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-6">
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{t("pages.signIn")}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {t("pages.signIn")}
+            </h1>
             <p className="text-sm text-muted-foreground">
               {t("pages.signInHint")}
             </p>

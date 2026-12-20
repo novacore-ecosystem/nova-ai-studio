@@ -24,8 +24,10 @@ import { errorMessage } from "@/shared/lib/error-message";
 import { formatBytes, formatTokens } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
 import { SampleDataBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
+  const t = useT();
   const toast = useToast();
   const user = useSessionUser();
   const can = useCan();
@@ -60,7 +62,7 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
       await action();
       toast.success(done);
     } catch (error) {
-      toast.error("Could not complete", errorMessage(error));
+      toast.error(t("market.error"), errorMessage(error));
     }
   };
 
@@ -70,7 +72,9 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
       <div className="flex flex-wrap gap-1.5">
         <Badge variant="secondary">{pkg.category}</Badge>
         <Badge variant="outline">
-          {pkg.accessMode === "Open" ? "Open access" : "Approval required"}
+          {pkg.accessMode === "Open"
+            ? t("market.openAccess")
+            : t("market.approvalRequired")}
         </Badge>
         {withdrawn ? <Badge variant="destructive">Unpublished</Badge> : null}
         {pkg.tags.map(tag => (
@@ -80,24 +84,32 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
         ))}
       </div>
       <dl className="grid grid-cols-[7rem_1fr] gap-y-1.5">
-        <dt className="text-muted-foreground">Publisher</dt>
+        <dt className="text-muted-foreground">{t("market.publisher")}</dt>
         <dd>{pkg.publisherName}</dd>
-        <dt className="text-muted-foreground">Imports</dt>
+        <dt className="text-muted-foreground">{t("market.imports")}</dt>
         <dd>{pkg.importCount}</dd>
-        <dt className="text-muted-foreground">Updated</dt>
+        <dt className="text-muted-foreground">{t("market.updated")}</dt>
         <dd>
           <RelativeTime date={pkg.updatedAt} />
         </dd>
-        <dt className="text-muted-foreground">Works with</dt>
+        <dt className="text-muted-foreground">{t("market.worksWith")}</dt>
         <dd>
-          {pkg.compatibility.applications.join(", ") || "Any application"}
+          {pkg.compatibility.applications.join(", ") ||
+            t("market.anyApplication")}
         </dd>
-        <dt className="text-muted-foreground">Needs Studio</dt>
-        <dd>{pkg.compatibility.minStudioVersion} or newer</dd>
-        <dt className="text-muted-foreground">License</dt>
+        <dt className="text-muted-foreground">{t("market.needsStudio")}</dt>
+        <dd>
+          {t(
+"market.needsStudioValue",
+{
+            version: pkg.compatibility.minStudioVersion,
+          })}
+        </dd>
+        <dt className="text-muted-foreground">{t("market.license")}</dt>
         <dd className="space-y-1">
           <span className="flex items-center gap-2">
-            {pkg.license.name} <SampleDataBadge label="Placeholder" />
+            {pkg.license.name}{" "}
+            <SampleDataBadge label={t("market.placeholder")} />
           </span>
           <span className="block text-xs text-muted-foreground">
             {pkg.license.summary}
@@ -107,7 +119,7 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
 
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-semibold">Contents</h3>
+          <h3 className="font-semibold">{t("market.contents")}</h3>
           <Select
             className="w-32"
             value={version}
@@ -122,10 +134,13 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
           <p className="text-muted-foreground">{selected.notes}</p>
         ) : null}
         <p className="text-xs text-muted-foreground">
-          {selected.manifest.files.length} files,{" "}
-          {formatBytes(selected.manifest.totalBytes)}, about{" "}
-          {formatTokens(selected.manifest.totalTokens)} tokens. Imports are
-          independent copies.
+          {t(
+"market.contentsSummary",
+{
+            count: selected.manifest.files.length,
+            size: formatBytes(selected.manifest.totalBytes),
+            tokens: formatTokens(selected.manifest.totalTokens),
+          })}
         </p>
         <ul className="space-y-1">
           {selected.manifest.files.map(file => (
@@ -144,7 +159,7 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
         {selected.manifest.instructions ? (
           <details className="rounded border border-border">
             <summary className="cursor-pointer px-2 py-1.5">
-              Instructions
+              {t("market.instructions")}
             </summary>
             <pre className="whitespace-pre-wrap border-t border-border p-2 text-xs">
               {selected.manifest.instructions}
@@ -156,16 +171,14 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
       <section className="space-y-2 border-t border-border pt-4">
         {own ? (
           <p className="text-muted-foreground">
-            You published this package. Manage it in{" "}
+            {t("market.youPublished")}{" "}
             <Link className="underline" href="/marketplace/my-packages">
-              My packages
+              {t("market.myPackages")}
             </Link>
             .
           </p>
         ) : withdrawn ? (
-          <p className="text-muted-foreground">
-            The publisher unpublished this package. It cannot be imported.
-          </p>
+          <p className="text-muted-foreground">{t("market.cannotImport")}</p>
         ) : allowed ? (
           <Button
             disabled={imported || importPackage.isPending || !canImport}
@@ -176,29 +189,28 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
                     packageId: pkg.id,
                     version,
                   }),
-                `Imported v${version} into /Imported`,
-              )
+                t("market.importedDone", { version }))
             }
           >
             <Download className="size-4" />
             {imported
-              ? "Already imported"
+              ? t("market.alreadyImported")
               : importPackage.isPending
-                ? "Importing..."
-                : `Import v${version}`}
+                ? t("market.importing")
+                : t("market.importVersion", { version })}
           </Button>
         ) : mine?.status === "Pending" ? (
           <p className="text-muted-foreground">
-            Access requested. Waiting for the publisher.{" "}
+            {t("market.accessRequestedWait")}{" "}
             <Link className="underline" href="/marketplace/requests">
-              View request
+              {t("market.viewRequest")}
             </Link>
           </p>
         ) : (
           <div className="space-y-2">
             <Textarea
               rows={3}
-              placeholder="Tell the publisher why you need access"
+              placeholder={t("market.whyAccess")}
               value={message}
               onChange={event => setMessage(event.target.value)}
             />
@@ -212,18 +224,16 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
                       version,
                       message,
                     }),
-                  "Access requested",
-                )
+                  t("market.accessRequested"))
               }
             >
-              <Send className="size-4" /> Request access
+              <Send className="size-4" /> {t("market.requestAccess")}
             </Button>
           </div>
         )}
         {!own && !withdrawn && imported ? (
           <p className="text-xs text-muted-foreground">
-            The import is a separate copy in /Imported with an unassigned
-            context. Nothing is activated automatically.
+            {t("market.importNote")}
           </p>
         ) : null}
       </section>

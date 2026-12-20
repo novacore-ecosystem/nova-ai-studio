@@ -59,7 +59,10 @@ export function ModelSelector({
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <FormField label={t("aicfg.credentialSource")} htmlFor={`${idPrefix}-source`}>
+      <FormField
+        label={t("aicfg.credentialSource")}
+        htmlFor={`${idPrefix}-source`}
+      >
         <Select
           id={`${idPrefix}-source`}
           disabled={disabled}
@@ -84,7 +87,9 @@ export function ModelSelector({
             { value: NONE, label: t("aicfg.anyProvider") },
             ...providers.map(p => ({
               value: p.key,
-              label: p.enabled ? p.name : t("aicfg.disabledSuffix", { name: p.name }),
+              label: p.enabled
+                ? p.name
+                : t("aicfg.disabledSuffix", { name: p.name }),
             })),
           ]}
         />
@@ -99,7 +104,9 @@ export function ModelSelector({
             { value: NONE, label: t("aicfg.fromTier") },
             ...providerModels.map(m => ({
               value: m.model,
-              label: m.enabled ? m.displayName : t("aicfg.disabledSuffix", { name: m.displayName }),
+              label: m.enabled
+                ? m.displayName
+                : t("aicfg.disabledSuffix", { name: m.displayName }),
             })),
           ]}
         />

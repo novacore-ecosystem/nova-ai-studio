@@ -68,15 +68,8 @@ export function ProvidersPanel() {
     try {
       const result = await verify.mutateAsync(provider.key);
       if (result.credential.verification === "SimulatedOk")
-        toast.success(
-          t("aicfg.checkPassed"),
-          t("aicfg.checkPassedNote"),
-        );
-      else
-        toast.error(
-          t("aicfg.checkFailed"),
-          t("aicfg.checkFailedNote"),
-        );
+        toast.success(t("aicfg.checkPassed"), t("aicfg.checkPassedNote"));
+      else toast.error(t("aicfg.checkFailed"), t("aicfg.checkFailedNote"));
     } catch (e) {
       toast.error(t("aicfg.checkError"), errorMessage(e));
     }
@@ -101,7 +94,9 @@ export function ProvidersPanel() {
                 </div>
                 <label className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground">
-                    {provider.enabled ? t("aicfg.enabled") : t("aicfg.disabled")}
+                    {provider.enabled
+                      ? t("aicfg.enabled")
+                      : t("aicfg.disabled")}
                   </span>
                   <Switch
                     checked={provider.enabled}

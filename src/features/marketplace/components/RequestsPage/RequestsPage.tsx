@@ -31,6 +31,7 @@ import { useCan, useSessionUser } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 const STATUS_VARIANT: Record<
   RequestStatus,
@@ -49,6 +50,7 @@ function RequestCard({
   request: AccessRequest;
   direction: "incoming" | "outgoing";
 }) {
+  const t = useT();
   const toast = useToast();
   const canShare = useCan()(Permissions.Marketplace.Share);
   const canImport = useCan()(Permissions.Context.Manage);
@@ -86,22 +88,24 @@ function RequestCard({
         <span className="text-muted-foreground">
           v{request.requestedVersion}
         </span>
-        <Badge variant={STATUS_VARIANT[request.status]}>{request.status}</Badge>
+        <Badge variant={STATUS_VARIANT[request.status]}>
+          {t(`market.status${request.status}`)}
+        </Badge>
         <span className="ml-auto text-xs text-muted-foreground">
           <RelativeTime date={request.createdAt} />
         </span>
       </div>
       <p className="text-muted-foreground">
         {direction === "incoming"
-          ? `From ${request.requesterName}`
-          : `To ${request.publisherName}`}
+          ? t("market.from", { name: request.requesterName })
+          : t("market.to", { name: request.publisherName })}
         {request.message ? `: "${request.message}"` : ""}
       </p>
 
       <ol className="space-y-0.5 border-l border-border pl-3 text-xs">
         {request.history.map(entry => (
           <li key={`${entry.at}-${entry.action}`}>
-            <b>{entry.action}</b> by {entry.by}
+            <b>{entry.action}</b> {t("market.byActor", { actor: entry.by })}
             {entry.note ? ` · ${entry.note}` : ""}{" "}
             <span className="text-muted-foreground">
               <RelativeTime date={entry.at} />
@@ -114,7 +118,7 @@ function RequestCard({
         <div className="flex flex-wrap items-center gap-2">
           <Input
             className="min-w-[10rem] flex-1"
-            placeholder="Note to the requester (optional)"
+            placeholder={t("market.noteToRequester")}
             value={note}
             onChange={event => setNote(event.target.value)}
           />
@@ -129,11 +133,10 @@ function RequestCard({
                     approve: true,
                     note,
                   }),
-                "Request approved",
-              )
+                t("market.approved"))
             }
           >
-            <Check className="size-4" /> Approve
+            <Check className="size-4" /> {t("market.approve")}
           </Button>
           <Button
             size="sm"
@@ -147,8 +150,7 @@ function RequestCard({
                     approve: false,
                     note,
                   }),
-                "Request rejected",
-              )
+                t("market.rejected"))
             }
           >
             <X className="size-4" /> Reject
@@ -163,13 +165,13 @@ function RequestCard({
             variant="outline"
             disabled={!canShare}
             onClick={() =>
-              run(() => cancel.mutateAsync(request.id), "Request cancelled")
+              run(() => cancel.mutateAsync(request.id), t("market.cancelled"))
             }
           >
-            Cancel request
+            {t("market.cancelRequest")}
           </Button>
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <FlaskConical className="size-3.5" /> Demo only:
+            <FlaskConical className="size-3.5" /> {t("market.demoOnly")}
           </span>
           <Button
             size="sm"
@@ -181,11 +183,10 @@ function RequestCard({
                     id: request.id,
                     approve: true,
                   }),
-                "Publisher approved (simulated)",
-              )
+                t("market.simApproved"))
             }
           >
-            Simulate approval
+            {t("market.simApprove")}
           </Button>
           <Button
             size="sm"
@@ -197,11 +198,10 @@ function RequestCard({
                     id: request.id,
                     approve: false,
                   }),
-                "Publisher rejected (simulated)",
-              )
+                t("market.simRejected"))
             }
           >
-            Simulate rejection
+            {t("market.simReject")}
           </Button>
         </div>
       ) : null}
@@ -217,12 +217,11 @@ function RequestCard({
                   packageId: request.packageId,
                   version: request.requestedVersion,
                 }),
-              "Imported into /Imported",
-            )
+              t("market.importedInto"))
           }
         >
           <Download className="size-4" />{" "}
-          {imported ? "Already imported" : "Import"}
+          {imported ? t("market.alreadyImported") : t("market.importLabel")}
         </Button>
       ) : null}
     </li>
@@ -230,6 +229,7 @@ function RequestCard({
 }
 
 export function RequestsPage() {
+  const t = useT();
   const user = useSessionUser();
   const query = useRequestsQuery();
   const requests = query.data ?? [];
@@ -238,7 +238,7 @@ export function RequestsPage() {
 
   const list = (items: AccessRequest[], direction: "incoming" | "outgoing") =>
     items.length === 0 ? (
-      <EmptyState title="No requests" />
+      <EmptyState title={t("market.noRequests")} />
     ) : (
       <ul className="space-y-3">
         {items.map(r => (
@@ -250,8 +250,8 @@ export function RequestsPage() {
   return (
     <>
       <PageHeader
-        title="Requests"
-        description="Access requests for your packages and for packages you want to import."
+        title={t("market.requestsTitle")}
+        description={t("market.requestsDescription")}
       />
       {query.isLoading ? <LoadingState /> : null}
       {query.isError ? (
@@ -261,10 +261,14 @@ export function RequestsPage() {
         <Tabs defaultValue="incoming">
           <TabsList>
             <TabsTrigger value="incoming">
-              Incoming ({incoming.filter(r => r.status === "Pending").length})
+              {t(
+"market.incoming",
+{
+                count: incoming.filter(r => r.status === "Pending").length,
+              })}
             </TabsTrigger>
             <TabsTrigger value="outgoing">
-              Outgoing ({outgoing.length})
+              {t("market.outgoing", { count: outgoing.length })}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="incoming">

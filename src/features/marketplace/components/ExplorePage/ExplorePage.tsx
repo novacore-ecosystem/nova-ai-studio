@@ -25,6 +25,7 @@ import {
 import { PackageDetail } from "@/features/marketplace/components/PackageDetail";
 import type { MarketplacePackage } from "@/services/ai/ai.types";
 import { SampleDataBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 const TONES = [
   "from-sky-500/30 to-sky-500/5",
@@ -42,6 +43,7 @@ function PackageCard({
   pkg: MarketplacePackage;
   onOpen: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -63,11 +65,11 @@ function PackageCard({
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           <Badge variant="secondary">{pkg.category}</Badge>
-          {pkg.accessMode === "Approval" ? (
+          {pkg.accessMode === t("market.approval") ? (
             <Badge variant="outline">Approval</Badge>
           ) : null}
           {pkg.status === "Withdrawn" ? (
-            <Badge variant="outline">Unpublished</Badge>
+            <Badge variant="outline">{t("market.unpublished")}</Badge>
           ) : null}
           <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
             <Download className="size-3.5" /> {pkg.importCount}
@@ -82,6 +84,7 @@ function PackageCard({
 }
 
 export function ExplorePage() {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -96,11 +99,12 @@ export function ExplorePage() {
     router.replace(id ? `${pathname}?package=${id}` : pathname);
 
   const all = packages.data ?? [];
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return all.filter(
-      p =>
-        p.status === "Active" &&
+  const filtered = useMemo(
+    () => {
+      const term = search.trim().toLowerCase();
+      return all.filter(
+        p =>
+          p.status === "Active" &&
         (!category || p.category === category) &&
         (!access || p.accessMode === access) &&
         (!term ||
@@ -108,8 +112,9 @@ export function ExplorePage() {
             .join(" ")
             .toLowerCase()
             .includes(term)),
-    );
-  }, [all, search, category, access]);
+      );
+    },
+    [all, search, category, access]);
 
   const featured = filtered.filter(p => p.featured);
   const filtering = !!(search || category || access);
@@ -118,16 +123,16 @@ export function ExplorePage() {
   return (
     <>
       <PageHeader
-        title="Context Marketplace"
-        description="Browse context packages shared by other teams. Importing copies the files into your Knowledge Hub."
-        status={<SampleDataBadge label="Sample packages" />}
+        title={t("market.title")}
+        description={t("market.description")}
+        status={<SampleDataBadge label={t("market.samplePackages")} />}
       />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-[12rem] flex-1 sm:max-w-sm">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input
-            aria-label="Search packages"
-            placeholder="Search packages"
+            aria-label={t("market.searchPackages")}
+            placeholder={t("market.searchPackages")}
             className="pl-8"
             value={search}
             onChange={event => setSearch(event.target.value)}
@@ -138,7 +143,7 @@ export function ExplorePage() {
           value={category || "all"}
           onValueChange={value => setCategory(value === "all" ? "" : value)}
           options={[
-            { value: "all", label: "All categories" },
+            { value: "all", label: t("market.allCategories") },
             ...categories.map(c => ({
               value: c.key,
               label: c.name,
@@ -150,9 +155,12 @@ export function ExplorePage() {
           value={access || "all"}
           onValueChange={value => setAccess(value === "all" ? "" : value)}
           options={[
-            { value: "all", label: "Any access" },
-            { value: "Open", label: "Open access" },
-            { value: "Approval", label: "Approval required" },
+            { value: "all", label: t("market.anyAccess") },
+            { value: "Open", label: t("market.openAccess") },
+            {
+              value: t("market.approval"),
+              label: t("market.approvalRequired"),
+            },
           ]}
         />
       </div>
@@ -163,14 +171,14 @@ export function ExplorePage() {
       ) : null}
       {packages.data && filtered.length === 0 ? (
         <EmptyState
-          title="No packages match"
-          description="Try a different search or clear the filters."
+          title={t("market.noMatch")}
+          description={t("market.noMatchHint")}
         />
       ) : null}
 
       {!filtering && featured.length > 0 ? (
         <section className="mb-6 space-y-2">
-          <h2 className="font-semibold">Featured</h2>
+          <h2 className="font-semibold">{t("market.featured")}</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {featured.map(pkg => (
               <PackageCard key={pkg.id} pkg={pkg} onOpen={() => open(pkg.id)} />
@@ -182,7 +190,7 @@ export function ExplorePage() {
       {filtered.length > 0 ? (
         <section className="space-y-2">
           <h2 className="font-semibold">
-            {filtering ? "Results" : "All packages"}
+            {filtering ? t("market.results") : t("market.allPackages")}
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map(pkg => (
@@ -197,7 +205,12 @@ export function ExplorePage() {
           <SheetHeader>
             <SheetTitle>{selected?.name}</SheetTitle>
             <SheetDescription>
-              By {selected?.publisherName} · v{selected?.latestVersion}
+              {t(
+"market.by",
+{
+                publisher: selected?.publisherName ?? "",
+                version: selected?.latestVersion ?? "",
+              })}
             </SheetDescription>
           </SheetHeader>
           <div className="overflow-y-auto">

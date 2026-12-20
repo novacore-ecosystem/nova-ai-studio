@@ -45,9 +45,10 @@ export function SelectorEditor({
   const [kind, setKind] = useState<SelectorKind>("Folder");
   const [target, setTarget] = useState("");
 
-  const options = useMemo(() => {
-    const used = new Set(value.filter(s => s.kind === kind).map(s => s.target));
-    const all =
+  const options = useMemo(
+    () => {
+      const used = new Set(value.filter(s => s.kind === kind).map(s => s.target));
+      const all =
       kind === "Folder"
         ? folders.map(f => ({ value: f.id, label: f.path }))
         : kind === "File"
@@ -55,8 +56,9 @@ export function SelectorEditor({
           : kind === "Category"
             ? categories.map(c => ({ value: c.key, label: c.name }))
             : tags.map(t => ({ value: t, label: t }));
-    return all.filter(o => !used.has(o.value));
-  }, [kind, value, folders, files, categories, tags]);
+      return all.filter(o => !used.has(o.value));
+    },
+    [kind, value, folders, files, categories, tags]);
 
   const label = (selector: ContextSelector) => {
     switch (selector.kind) {
@@ -158,7 +160,9 @@ export function SelectorEditor({
           className="min-w-[14rem] flex-1"
           value={target}
           disabled={disabled}
-          placeholder={t("contexts.chooseKind", {
+          placeholder={t(
+"contexts.chooseKind",
+{
             kind: t(
               KINDS.find(k => k.value === kind)?.label ?? "",
             ).toLowerCase(),

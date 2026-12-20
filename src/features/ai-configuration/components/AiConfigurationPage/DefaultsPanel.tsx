@@ -35,9 +35,11 @@ export function DefaultsPanel() {
   const save = useSaveDefaultsMutation();
   const [draft, setDraft] = useState<DefaultConfiguration | null>(null);
 
-  useEffect(() => {
-    if (input && !draft) setDraft(structuredClone(input.defaults));
-  }, [input, draft]);
+  useEffect(
+    () => {
+      if (input && !draft) setDraft(structuredClone(input.defaults));
+    },
+    [input, draft]);
 
   if (isLoading || (!draft && !isError)) return <LoadingState />;
 
@@ -100,7 +102,10 @@ export function DefaultsPanel() {
           </header>
           {draft.fallback.enabled ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label={t("aicfg.fallbackProvider")} htmlFor="fallback-provider">
+              <FormField
+                label={t("aicfg.fallbackProvider")}
+                htmlFor="fallback-provider"
+              >
                 <Select
                   id="fallback-provider"
                   disabled={!canManage}
@@ -127,7 +132,10 @@ export function DefaultsPanel() {
                   ]}
                 />
               </FormField>
-              <FormField label={t("aicfg.fallbackModel")} htmlFor="fallback-model">
+              <FormField
+                label={t("aicfg.fallbackModel")}
+                htmlFor="fallback-model"
+              >
                 <Select
                   id="fallback-model"
                   disabled={!canManage || !draft.fallback.provider}
@@ -175,14 +183,16 @@ export function DefaultsPanel() {
               </span>
             ) : input.defaults.updatedAt ? (
               <span className="text-xs text-muted-foreground">
-                {t("aicfg.savedAt", { date: formatDateTime(input.defaults.updatedAt) })}
+                {t(
+"aicfg.savedAt",
+{
+                  date: formatDateTime(input.defaults.updatedAt),
+                })}
               </span>
             ) : null}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {t("aicfg.viewOnly")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("aicfg.viewOnly")}</p>
         )}
       </div>
       <aside className="space-y-3">

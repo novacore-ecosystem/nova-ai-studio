@@ -105,7 +105,9 @@ export function OverviewPage() {
         />
         <StatCard
           label={t("overview.connected")}
-          value={t("overview.connectedOf", {
+          value={t(
+"overview.connectedOf",
+{
             count: connected,
             total: providers.length,
           })}
@@ -167,8 +169,7 @@ export function OverviewPage() {
                       const resolution = resolveFeature(
                         input,
                         app.key,
-                        feature.key,
-                      );
+                        feature.key);
                       const assignment = assignments.data?.find(
                         a =>
                           a.application === app.key &&

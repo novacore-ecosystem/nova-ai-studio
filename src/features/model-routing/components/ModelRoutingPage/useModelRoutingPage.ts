@@ -52,40 +52,41 @@ export function useModelRoutingPage() {
 
   const tenant = useMemo(
     () => (input ? resolveTenantDefault(input) : null),
-    [input],
-  );
+    [input]);
 
-  const nodes = useMemo<RoutingNode[]>(() => {
-    if (!input) return [];
+  const nodes = useMemo<RoutingNode[]>(
+    () => {
+      if (!input) return [];
 
-    return input.applications.flatMap(app => {
-      const appTarget = { application: app.key, feature: ANY_FEATURE };
-      const appNode: RoutingNode = {
-        target: appTarget,
-        label: app.name,
-        description: app.description,
-        profileName: null,
-        resolution: resolveApplication(input, app.key),
-        override: input.overrides.find(
-          o => o.application === app.key && o.feature === ANY_FEATURE,
-        ),
-        depth: 0,
-      };
-      const features = app.features.map<RoutingNode>(feature => ({
-        target: { application: app.key, feature: feature.key },
-        label: feature.name,
-        description: feature.description,
-        profileName:
+      return input.applications.flatMap(app => {
+        const appTarget = { application: app.key, feature: ANY_FEATURE };
+        const appNode: RoutingNode = {
+          target: appTarget,
+          label: app.name,
+          description: app.description,
+          profileName: null,
+          resolution: resolveApplication(input, app.key),
+          override: input.overrides.find(
+            o => o.application === app.key && o.feature === ANY_FEATURE,
+          ),
+          depth: 0,
+        };
+        const features = app.features.map<RoutingNode>(feature => ({
+          target: { application: app.key, feature: feature.key },
+          label: feature.name,
+          description: feature.description,
+          profileName:
           input.profiles.find(p => p.key === feature.profile)?.name ?? null,
-        resolution: resolveFeature(input, app.key, feature.key),
-        override: input.overrides.find(
-          o => o.application === app.key && o.feature === feature.key,
-        ),
-        depth: 1,
-      }));
-      return [appNode, ...features];
-    });
-  }, [input]);
+          resolution: resolveFeature(input, app.key, feature.key),
+          override: input.overrides.find(
+            o => o.application === app.key && o.feature === feature.key,
+          ),
+          depth: 1,
+        }));
+        return [appNode, ...features];
+      });
+    },
+    [input]);
 
   const current =
     nodes.find(n => selected && sameTarget(selected, n.target)) ?? null;
@@ -109,8 +110,7 @@ export function useModelRoutingPage() {
       await save.mutateAsync({ ...current.target, selection: draft });
       toast.success(
         t("routing.saved"),
-        t("routing.savedDetail", { name: current.label }),
-      );
+        t("routing.savedDetail", { name: current.label }));
     } catch (e) {
       toast.error(t("routing.saveFailed"), errorMessage(e));
     }
@@ -127,8 +127,7 @@ export function useModelRoutingPage() {
       setDraft(null);
       toast.success(
         t("routing.removed"),
-        t("routing.removedDetail", { name: current.label }),
-      );
+        t("routing.removedDetail", { name: current.label }));
     } catch (e) {
       toast.error(t("routing.removeFailed"), errorMessage(e));
     }

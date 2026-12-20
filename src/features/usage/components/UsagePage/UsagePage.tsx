@@ -42,8 +42,7 @@ export function UsagePage() {
         requests: report.days.reduce((s, d) => s + d.requests, 0),
         tokens: report.days.reduce(
           (s, d) => s + d.inputTokens + d.outputTokens,
-          0,
-        ),
+          0),
         cost: report.days.reduce((s, d) => s + d.cost, 0),
       }
     : null;
@@ -111,7 +110,9 @@ export function UsagePage() {
             <Tabs defaultValue="model" className="space-y-4">
               <TabsList>
                 <TabsTrigger value="model">{t("pages.byModel")}</TabsTrigger>
-                <TabsTrigger value="application">{t("pages.byApplication")}</TabsTrigger>
+                <TabsTrigger value="application">
+                  {t("pages.byApplication")}
+                </TabsTrigger>
                 <TabsTrigger value="task">{t("pages.byTask")}</TabsTrigger>
               </TabsList>
               <TabsContent value="model">
