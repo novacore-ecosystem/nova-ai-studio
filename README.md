@@ -1,6 +1,16 @@
 # nova-ai-studio
-A centralized AI workspace for configuring AI models, managing knowledge contexts, organizing reusable resources, and discovering, creating, and sharing AI-powered knowledge packages across the NovaCore ecosystem.
+AI Context Studio for AI models and routing, knowledge files, reusable contexts, and the context marketplace
 
+## What it is for
+Teams of a customer tenant use it to decide which AI model serves which application feature, keep the knowledge files the AI may use, combine files and instructions into reusable contexts, assign them to applications, and share or import context packages through a marketplace. Other apps only consume the result.
+
+## Scope
+**Owns:** AI providers and models, model routing, Knowledge Hub (virtual file manager), Context Studio, marketplace and packages, playground, usage and activity views.
+**Does not own:** raw file storage (`storage service`), the content of websites (`nova-wcm`), user and role administration (`nova-account`).
+
+## Place in NovaCore
+Product app. Intended backend: the AI service through the gateway. Today every service is a mock behind interfaces in `src/services`; the UI is the contract the backend will follow.
+Status: Mockup.
 
 ## Status
 
