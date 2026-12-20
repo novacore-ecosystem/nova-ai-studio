@@ -20,4 +20,7 @@ export const common: Messages<typeof en> = {
   needsManage: "Cần quyền quản lý để thực hiện",
   dismiss: "Đóng thông báo",
   name: "Tên",
+  nameEmpty: "Tên không được để trống",
+  renameFailed: "Không thể đổi tên",
+  addTag: "Thêm thẻ",
 };

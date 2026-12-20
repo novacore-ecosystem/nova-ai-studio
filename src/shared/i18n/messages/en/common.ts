@@ -17,4 +17,7 @@ export const common = {
   needsManage: "Needs permission to manage this",
   dismiss: "Dismiss",
   name: "Name",
+  nameEmpty: "Name cannot be empty",
+  renameFailed: "Could not rename",
+  addTag: "Add tag",
 } as const;

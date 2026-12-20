@@ -47,7 +47,7 @@ export function ResolutionSummary({ resolution }: { resolution: Resolution }) {
         <ul className="space-y-1">
           {issues.map(issue => (
             <li
-              key={issue.message}
+              key={t(`ai.issue.${issue.code}`, { name: issue.name ?? "" })}
               className={`flex items-center gap-2 text-sm ${issue.severity === "error" ? "text-destructive" : "text-warning"}`}
             >
               {issue.severity === "error" ? (

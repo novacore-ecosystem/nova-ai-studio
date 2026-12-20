@@ -22,4 +22,12 @@ export const ai = {
     wouldFail:
       "Requests using this configuration would fail until the problems above are fixed.",
   },
+  issue: {
+    noModel: "No enabled model matches this configuration",
+    disabled: "{{name}} is disabled",
+    noKey: "No tenant key saved for {{name}}",
+    checkFailed: "The last key check for {{name}} failed",
+    neverChecked: "The {{name}} key was never checked",
+    noPlatformKey: "{{name}} is not served with a platform key",
+  },
 } as const;

@@ -56,7 +56,7 @@ export function InlineRename({
       return;
     }
 
-    const problem = !next ? "Name cannot be empty" : (validate?.(next) ?? null);
+    const problem = !next ? t("common.nameEmpty") : (validate?.(next) ?? null);
     if (problem) {
       setError(problem);
       return;
@@ -67,7 +67,7 @@ export function InlineRename({
       await onCommit(next);
       onEditingChange(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not rename");
+      setError(e instanceof Error ? e.message : t("common.renameFailed"));
     } finally {
       setSaving(false);
     }

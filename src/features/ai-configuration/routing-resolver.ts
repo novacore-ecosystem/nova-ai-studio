@@ -17,6 +17,8 @@ export type ResolutionLevel =
 export interface ResolutionIssue {
   severity: "error" | "warning";
   message: string;
+  code: string;
+  name?: string;
 }
 
 export interface Resolution {
@@ -83,6 +85,7 @@ function inspect(
     issues.push({
       severity: "error",
       message: "No enabled model matches this configuration",
+      code: "noModel",
     });
     return issues;
   }
@@ -91,27 +94,37 @@ function inspect(
     issues.push({
       severity: "error",
       message: `${model.displayName} is disabled`,
+      code: "disabled",
+      name: model.displayName,
     });
   if (provider && !provider.enabled)
     issues.push({
       severity: "error",
       message: `${provider.name} is disabled`,
+      code: "disabled",
+      name: provider.name,
     });
   if (provider && selection.credentialSource === "Tenant") {
     if (provider.credential.status !== "Configured")
       issues.push({
         severity: "error",
         message: `No tenant key saved for ${provider.name}`,
+        code: "noKey",
+        name: provider.name,
       });
     else if (provider.credential.verification === "SimulatedFailed")
       issues.push({
         severity: "warning",
         message: `The last key check for ${provider.name} failed`,
+        code: "checkFailed",
+        name: provider.name,
       });
     else if (provider.credential.verification === "Unverified")
       issues.push({
         severity: "warning",
         message: `The ${provider.name} key was never checked`,
+        code: "neverChecked",
+        name: provider.name,
       });
   }
   if (
@@ -122,6 +135,8 @@ function inspect(
     issues.push({
       severity: "error",
       message: `${provider.name} is not served with a platform key`,
+      code: "noPlatformKey",
+      name: provider.name,
     });
   return issues;
 }

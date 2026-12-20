@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { useT } from "@/shared/i18n";
 
 interface TagInputProps {
   value: string[];
@@ -16,10 +17,12 @@ export function TagInput({
   value,
   onChange,
   suggestions = [],
-  placeholder = "Add tag",
+  placeholder,
   disabled,
 }: TagInputProps) {
+  const t = useT();
   const [draft, setDraft] = useState("");
+  const label = placeholder ?? t("common.addTag");
   const normalized = (text: string) =>
     text.trim().toLowerCase().replace(/\s+/g, "-");
 
@@ -61,8 +64,8 @@ export function TagInput({
         <input
           value={draft}
           disabled={disabled}
-          placeholder={value.length ? "" : placeholder}
-          aria-label={placeholder}
+          placeholder={value.length ? "" : label}
+          aria-label={label}
           onChange={e => setDraft(e.target.value)}
           onKeyDown={e => {
             if (e.key === "Enter" || e.key === ",") {

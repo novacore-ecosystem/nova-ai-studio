@@ -25,4 +25,12 @@ export const ai: Messages<typeof en> = {
     wouldFail:
       "Các yêu cầu dùng cấu hình này sẽ lỗi cho đến khi các vấn đề trên được xử lý.",
   },
+  issue: {
+    noModel: "Không có mô hình nào đang bật khớp cấu hình này",
+    disabled: "{{name}} đã bị tắt",
+    noKey: "Chưa lưu khóa của tổ chức cho {{name}}",
+    checkFailed: "Lần kiểm tra khóa gần nhất của {{name}} thất bại",
+    neverChecked: "Khóa {{name}} chưa từng được kiểm tra",
+    noPlatformKey: "{{name}} không được cung cấp bằng khóa nền tảng",
+  },
 };

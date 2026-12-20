@@ -58,7 +58,10 @@ function ShellBrand({
 
   return (
     <ApplicationSwitcher
-      applications={SUITE_APPS}
+      applications={SUITE_APPS.map(app => ({
+        ...app,
+        description: t(`suite.${app.id}`),
+      }))}
       currentId={APP.id}
       onSelect={onSelect}
       label={t("shell.appSwitcher")}

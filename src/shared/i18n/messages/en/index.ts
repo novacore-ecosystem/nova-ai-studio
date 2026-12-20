@@ -1,3 +1,4 @@
+import { suite } from "@/shared/i18n/messages/en/suite";
 import { market } from "@/shared/i18n/messages/en/market";
 import { aicfg } from "@/shared/i18n/messages/en/aicfg";
 import { pages } from "@/shared/i18n/messages/en/pages";
@@ -22,4 +23,5 @@ export const en = {
   pages,
   aicfg,
   market,
+  suite,
 } as const;
