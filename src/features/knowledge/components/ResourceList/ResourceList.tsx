@@ -10,6 +10,7 @@ import {
   Badge,
   Checkbox,
   RelativeTime,
+  Tooltip,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import {
@@ -25,7 +26,7 @@ import {
   type ViewMode,
 } from "@/features/knowledge/knowledge.types";
 import { useT } from "@/shared/i18n";
-import { formatBytes } from "@/shared/lib/format";
+import { formatBytes, formatDateTime } from "@/shared/lib/format";
 import { InlineRename } from "@/shared/ui";
 
 export interface ResourceListProps {
@@ -98,7 +99,7 @@ function TagCell({ tags }: { tags: string[] }) {
           key={tag}
           variant="outline"
           title={tag}
-          className="block max-w-[5.5rem] shrink truncate"
+          className="block max-w-[4.5rem] shrink truncate"
         >
           {tag}
         </Badge>
@@ -115,14 +116,16 @@ function TagCell({ tags }: { tags: string[] }) {
 function NameCell({
   entry,
   props,
+  showIcon = true,
 }: {
   entry: Entry;
   props: ResourceListProps;
+  showIcon?: boolean;
 }) {
   const key = entryKey(entry);
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <FileTypeIcon entry={entry} />
+      {showIcon ? <FileTypeIcon entry={entry} /> : null}
       <InlineRename
         value={entry.name}
         editing={props.renamingKey === key}
@@ -148,7 +151,7 @@ function TableView(props: ResourceListProps) {
 
   return (
     <div className="overflow-x-auto rounded-lg border border-border bg-card">
-      <table className="w-full min-w-[40rem] text-sm">
+      <table className="w-full min-w-[40rem] table-fixed text-sm">
         <thead className="border-b border-border text-left text-xs text-muted-foreground">
           <tr>
             {props.selectMode ? (
@@ -165,19 +168,19 @@ function TableView(props: ResourceListProps) {
             <th className="px-3 py-2 font-medium">
               {t("knowledge.list.name")}
             </th>
-            <th className="hidden px-3 py-2 font-medium md:table-cell">
+            <th className="hidden w-32 px-3 py-2 font-medium md:table-cell">
               {t("knowledge.list.category")}
             </th>
-            <th className="hidden w-52 px-3 py-2 font-medium lg:table-cell">
+            <th className="hidden w-[13rem] px-3 py-2 font-medium lg:table-cell">
               {t("knowledge.list.tags")}
             </th>
-            <th className="hidden px-3 py-2 font-medium sm:table-cell">
+            <th className="hidden w-20 px-3 py-2 font-medium sm:table-cell">
               {t("knowledge.list.size")}
             </th>
-            <th className="px-3 py-2 font-medium">
+            <th className="w-28 px-3 py-2 font-medium">
               {t("knowledge.list.modified")}
             </th>
-            <th className="w-10 px-3 py-2" />
+            <th className="w-10 px-1 py-2" />
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -231,18 +234,14 @@ function TableView(props: ResourceListProps) {
                     className="px-3 py-2"
                     onClick={event => {
                       event.stopPropagation();
-                      props.onSelect(
-key,
-{
+                      props.onSelect(key, {
                         shift: event.shiftKey,
                         toggle: true,
                       });
                     }}
                   >
                     <Checkbox
-                      aria-label={t(
-"knowledge.list.selectRow",
-{
+                      aria-label={t("knowledge.list.selectRow", {
                         name: entry.name,
                       })}
                       checked={selected}
@@ -250,7 +249,7 @@ key,
                     />
                   </td>
                 ) : null}
-                <td className="max-w-0 px-3 py-2">
+                <td className="px-3 py-2">
                   <NameCell entry={entry} props={props} />
                 </td>
                 <td className="hidden px-3 py-2 md:table-cell">
@@ -262,7 +261,7 @@ key,
                     <span className="text-muted-foreground">-</span>
                   )}
                 </td>
-                <td className="hidden w-52 max-w-52 px-3 py-2 lg:table-cell">
+                <td className="hidden px-3 py-2 lg:table-cell">
                   {entry.type === "file" ? (
                     <TagCell tags={entry.file.tags} />
                   ) : null}
@@ -281,7 +280,7 @@ key,
                     }
                   />
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-1 py-2 text-right">
                   <EntryMenu
                     entry={entry}
                     open={row.menuKey === key}
@@ -299,6 +298,48 @@ key,
   );
 }
 
+/** Details that the grid hides, shown on hover like a file manager */
+function EntryInfo({
+  entry,
+  props,
+}: {
+  entry: Entry;
+  props: ResourceListProps;
+}) {
+  const t = useT();
+  const updatedAt =
+    entry.type === "file" ? entry.file.updatedAt : entry.folder.updatedAt;
+  const rows: [string, string][] = [
+    [t("knowledge.list.modified"), formatDateTime(updatedAt)],
+  ];
+  if (entry.type === "file") {
+    const { file } = entry;
+    rows.unshift(
+      [t("knowledge.details.type"), file.contentType],
+      [t("knowledge.list.size"), formatBytes(file.sizeBytes)],
+    );
+    if (file.category)
+      rows.push([
+        t("knowledge.list.category"),
+        props.categoryName(file.category),
+      ]);
+    if (file.tags.length)
+      rows.push([t("knowledge.list.tags"), file.tags.join(", ")]);
+  }
+
+  return (
+    <dl className="grid max-w-64 grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+      <dt className="col-span-2 break-all font-medium">{entry.name}</dt>
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="break-words">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function GridView(props: ResourceListProps) {
   const t = useT();
   const row = useRowBehavior(props);
@@ -311,86 +352,87 @@ function GridView(props: ResourceListProps) {
         const selected = props.selection.has(key);
         const isFolder = entry.type === "folder";
         return (
-          <div
+          <Tooltip
             key={key}
-            tabIndex={0}
-            draggable={props.canManage && props.renamingKey !== key}
-            data-entry-key={key}
-            aria-selected={selected}
-            onDragStart={event => row.dragStart(entry, event)}
-            onDragOver={event => {
-              if (!isFolder || !event.dataTransfer.types.includes(DRAG_MIME))
-                return;
-
-              event.preventDefault();
-              setOverKey(key);
-            }}
-            onDragLeave={() => setOverKey(null)}
-            onDrop={event => {
-              setOverKey(null);
-              if (!isFolder || !event.dataTransfer.types.includes(DRAG_MIME))
-                return;
-
-              event.preventDefault();
-              props.onDropOnFolder(entry.id, event);
-            }}
-            onClick={() => row.click(entry)}
-            onDoubleClick={() => props.onOpenRow(entry)}
-            onKeyDown={event => row.keyDown(entry, event)}
-            onContextMenu={event => row.contextMenu(entry, event)}
-            className={`group relative flex flex-col items-center gap-2 rounded-lg border p-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              overKey === key
-                ? "border-primary bg-primary/15"
-                : selected
-                  ? "border-primary bg-primary/10"
-                  : "border-border bg-card hover:bg-accent/40"
-            }`}
+            delayDuration={500}
+            content={<EntryInfo entry={entry} props={props} />}
           >
-            {props.selectMode ? (
-              <span
-                className="absolute left-2 top-2"
-                onClick={event => {
-                  event.stopPropagation();
-                  props.onSelect(
-key,
-{
-                    shift: event.shiftKey,
-                    toggle: true,
-                  });
-                }}
-              >
-                <Checkbox
-                  aria-label={t(
-"knowledge.list.selectRow",
-{
-                    name: entry.name,
-                  })}
-                  checked={selected}
-                  onCheckedChange={() => undefined}
+            <div
+              tabIndex={0}
+              draggable={props.canManage && props.renamingKey !== key}
+              data-entry-key={key}
+              aria-selected={selected}
+              onDragStart={event => row.dragStart(entry, event)}
+              onDragOver={event => {
+                if (!isFolder || !event.dataTransfer.types.includes(DRAG_MIME))
+                  return;
+
+                event.preventDefault();
+                setOverKey(key);
+              }}
+              onDragLeave={() => setOverKey(null)}
+              onDrop={event => {
+                setOverKey(null);
+                if (!isFolder || !event.dataTransfer.types.includes(DRAG_MIME))
+                  return;
+
+                event.preventDefault();
+                props.onDropOnFolder(entry.id, event);
+              }}
+              onClick={() => row.click(entry)}
+              onDoubleClick={() => props.onOpenRow(entry)}
+              onKeyDown={event => row.keyDown(entry, event)}
+              onContextMenu={event => row.contextMenu(entry, event)}
+              className={`group relative flex flex-col items-center gap-2 rounded-lg border p-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                overKey === key
+                  ? "border-primary bg-primary/15"
+                  : selected
+                    ? "border-primary bg-primary/10"
+                    : "border-border bg-card hover:bg-accent/40"
+              }`}
+            >
+              {props.selectMode ? (
+                <span
+                  className="absolute left-2 top-2"
+                  onClick={event => {
+                    event.stopPropagation();
+                    props.onSelect(key, {
+                      shift: event.shiftKey,
+                      toggle: true,
+                    });
+                  }}
+                >
+                  <Checkbox
+                    aria-label={t("knowledge.list.selectRow", {
+                      name: entry.name,
+                    })}
+                    checked={selected}
+                    onCheckedChange={() => undefined}
+                  />
+                </span>
+              ) : null}
+              <span className="absolute right-1 top-1">
+                <EntryMenu
+                  entry={entry}
+                  open={row.menuKey === key}
+                  onOpenChange={open => row.setMenuKey(open ? key : null)}
+                  onAction={action => props.onAction(entry, action)}
+                  canManage={props.canManage}
                 />
               </span>
-            ) : null}
-            <span className="absolute right-1 top-1">
-              <EntryMenu
-                entry={entry}
-                open={row.menuKey === key}
-                onOpenChange={open => row.setMenuKey(open ? key : null)}
-                onAction={action => props.onAction(entry, action)}
-                canManage={props.canManage}
-              />
-            </span>
-            <span className="mt-4">
-              <FileTypeIcon entry={entry} className="size-10" />
-            </span>
-            <span className="flex w-full min-w-0 justify-center">
-              <NameCell entry={entry} props={props} />
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {entry.type === "file"
-                ? formatBytes(entry.file.sizeBytes)
-                : t("knowledge.list.folder")}
-            </span>
-          </div>
+              <span className="mt-4">
+                <FileTypeIcon entry={entry} className="size-10" />
+              </span>
+              <span className="flex w-full min-w-0 justify-center">
+                <NameCell entry={entry} props={props} showIcon={false} />
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {entry.type === "file"
+                  ? formatBytes(entry.file.sizeBytes)
+                  : t("knowledge.list.folder")}
+              </span>
+            </div>
+          </Tooltip>
         );
       })}
     </div>
