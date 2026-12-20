@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, Database, Moon, Search, Sparkles, Sun } from "lucide-react";
+import { Building2, Database, Moon, Search, Sun } from "lucide-react";
 import {
   AdminBreadcrumb,
   AdminHeader,
@@ -11,6 +11,7 @@ import {
   AdminSidebar,
   ApplicationSwitcher,
   CommandPalette,
+  LocaleSwitcher,
   UserProfile,
   useAdminLayout,
   useCommandPalette,
@@ -20,9 +21,11 @@ import {
 
 import { authService } from "@/features/auth";
 import { useSessionUser } from "@/shared/auth";
-import { buildBreadcrumb, buildNavigation } from "@/shared/layout/navigation";
+import { APP } from "@/shared/layout/app-config";
 import { SUITE_APPS } from "@/shared/layout/suite-apps";
+import { buildBreadcrumb, buildNavigation } from "@/shared/layout/navigation";
 import { useSidebarPreferences } from "@/shared/layout/useSidebarPreferences";
+import { useT } from "@/shared/i18n";
 import { useToast } from "@/shared/toast";
 import { useThemeMode } from "@/shared/theme";
 import { resetDb } from "@/services/mock/mock-db";
@@ -32,21 +35,47 @@ function ShellLogo() {
   return (
     <div className="flex items-center gap-2.5">
       <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-        <Sparkles className="size-4" />
+        <APP.Icon className="size-4" />
       </span>
       {sidebarCollapsed ? null : (
         <span className="truncate font-semibold text-sidebar-foreground">
-          Nova AI Studio
+          {APP.name}
         </span>
       )}
     </div>
   );
 }
 
+/** Brand slot of the sidebar: the app mark and the switch to other apps */
+function ShellBrand({
+  onSelect,
+}: {
+  onSelect: (application: ApplicationDefinition) => void;
+}) {
+  const t = useT();
+  const { sidebarCollapsed } = useAdminLayout();
+  if (sidebarCollapsed) return <ShellLogo />;
+
+  return (
+    <ApplicationSwitcher
+      applications={SUITE_APPS}
+      currentId={APP.id}
+      onSelect={onSelect}
+      label={t("shell.appSwitcher")}
+      className="-ml-1.5 text-sidebar-foreground hover:bg-sidebar-accent"
+    />
+  );
+}
+
+function ShellLocaleSwitcher() {
+  return <LocaleSwitcher />;
+}
+
 interface SidebarProps {
   activeHref: string;
   menuItems: UserProfileMenuItem[];
   onLogout: () => void;
+  onSelectApp: (application: ApplicationDefinition) => void;
   preferences: ReturnType<typeof useSidebarPreferences>;
 }
 
@@ -54,11 +83,13 @@ function ShellSidebar({
   activeHref,
   menuItems,
   onLogout,
+  onSelectApp,
   preferences,
 }: SidebarProps) {
+  const t = useT();
   const { sidebarCollapsed } = useAdminLayout();
   const user = useSessionUser();
-  const groups = useMemo(() => buildNavigation(), []);
+  const groups = useMemo(() => buildNavigation(t), [t]);
   return (
     <AdminSidebar
       groups={groups}
@@ -67,7 +98,7 @@ function ShellSidebar({
       collapsed={sidebarCollapsed}
       openGroupIds={preferences.openGroupIds}
       onGroupOpenChange={preferences.setGroupOpen}
-      header={<ShellLogo />}
+      header={<ShellBrand onSelect={onSelectApp} />}
       footer={
         <UserProfile
           variant={sidebarCollapsed ? "compact" : "full"}
@@ -78,7 +109,7 @@ function ShellSidebar({
           }}
           items={menuItems}
           onLogout={onLogout}
-          logoutLabel="Sign out"
+          logoutLabel={t("shell.signOut")}
           align="start"
         />
       }
@@ -95,13 +126,14 @@ interface AppShellProps {
 export function AppShell({ children, notifications }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const t = useT();
   const toast = useToast();
   const user = useSessionUser();
   const { theme, toggleTheme } = useThemeMode();
   const palette = useCommandPalette();
   const preferences = useSidebarPreferences();
   const [signingOut, setSigningOut] = useState(false);
-  const groups = useMemo(() => buildNavigation(), []);
+  const groups = useMemo(() => buildNavigation(t), [t]);
 
   const signOut = async () => {
     setSigningOut(true);
@@ -115,15 +147,14 @@ export function AppShell({ children, notifications }: AppShellProps) {
 
   const resetDemoData = () => {
     resetDb();
-    toast.info("Demo data reset", "Reloading the sample workspace");
+    toast.info(t("shell.demoReset"), t("shell.demoReloading"));
     setTimeout(() => window.location.reload(), 600);
   };
 
   const menuItems: UserProfileMenuItem[] = [
     {
       key: "theme",
-      label:
-        theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+      label: theme === "dark" ? t("shell.lightTheme") : t("shell.darkTheme"),
       icon:
         theme === "dark" ? (
           <Sun className="size-4" />
@@ -134,14 +165,14 @@ export function AppShell({ children, notifications }: AppShellProps) {
     },
     {
       key: "reset",
-      label: "Reset demo data",
+      label: t("shell.resetDemo"),
       icon: <Database className="size-4" />,
       onSelect: resetDemoData,
     },
   ];
 
   const openApplication = (application: ApplicationDefinition) => {
-    if (application.id === "ai-studio") return;
+    if (application.id === APP.id) return;
 
     window.open(application.href, "_blank", "noopener");
   };
@@ -151,30 +182,24 @@ export function AppShell({ children, notifications }: AppShellProps) {
       activeHref={pathname}
       menuItems={menuItems}
       onLogout={signOut}
+      onSelectApp={openApplication}
       preferences={preferences}
     />
   );
 
   const header = (
     <AdminHeader
-      applicationSwitcher={
-        <ApplicationSwitcher
-          applications={SUITE_APPS}
-          currentId="ai-studio"
-          onSelect={openApplication}
-          label="NovaCore applications"
-        />
-      }
+      localeSwitcher={<ShellLocaleSwitcher />}
       breadcrumb={
         <div className="hidden min-w-0 md:block">
-          <AdminBreadcrumb items={buildBreadcrumb(pathname)} />
+          <AdminBreadcrumb items={buildBreadcrumb(pathname, t)} />
         </div>
       }
       notifications={notifications}
       themeToggle={
         <button
           type="button"
-          aria-label="Toggle theme"
+          aria-label={t("shell.toggleTheme")}
           onClick={toggleTheme}
           className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
@@ -195,7 +220,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
           }}
           items={menuItems}
           onLogout={signOut}
-          logoutLabel="Sign out"
+          logoutLabel={t("shell.signOut")}
           loading={signingOut}
         />
       }
@@ -206,7 +231,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
         className="hidden w-full max-w-sm items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent lg:flex"
       >
         <Search className="size-4 shrink-0" />
-        <span className="flex-1 text-left">Search or jump to…</span>
+        <span className="flex-1 text-left">{t("shell.searchPlaceholder")}</span>
         <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium">
           Ctrl K
         </kbd>
@@ -234,7 +259,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
         actions={[
           {
             id: "toggle-theme",
-            label: "Toggle theme",
+            label: t("shell.toggleTheme"),
             onSelect: toggleTheme,
           },
         ]}

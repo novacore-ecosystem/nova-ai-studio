@@ -11,6 +11,7 @@ import {
   TestTube2,
   GitPullRequest,
 } from "lucide-react";
+import type { Translator } from "@novacore-ecosystem/frontend-foundation";
 import type { NavigationGroup } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { Permissions } from "@/shared/authorization/permissions";
@@ -19,14 +20,14 @@ import { Permissions } from "@/shared/authorization/permissions";
  * Group ids are storage keys for the open or closed state; renaming one
  * resets what users saved
  */
-export function buildNavigation(): NavigationGroup[] {
+export function buildNavigation(t: Translator): NavigationGroup[] {
   return [
     {
       id: "root",
       items: [
         {
           id: "overview",
-          label: "Overview",
+          label: t("shell.nav.overview"),
           href: "/",
           icon: <LayoutDashboard className="h-4 w-4" />,
         },
@@ -34,19 +35,19 @@ export function buildNavigation(): NavigationGroup[] {
     },
     {
       id: "ai",
-      title: "AI configuration",
+      title: t("shell.nav.aiConfiguration"),
       collapsible: true,
       items: [
         {
           id: "ai-configuration",
-          label: "Providers & models",
+          label: t("shell.nav.providers"),
           href: "/ai/configuration",
           permission: Permissions.Config.View,
           icon: <Settings2 className="h-4 w-4" />,
         },
         {
           id: "ai-routing",
-          label: "Model routing",
+          label: t("shell.nav.routing"),
           href: "/ai/routing",
           permission: Permissions.Config.View,
           icon: <Route className="h-4 w-4" />,
@@ -55,19 +56,19 @@ export function buildNavigation(): NavigationGroup[] {
     },
     {
       id: "knowledge",
-      title: "Knowledge",
+      title: t("shell.nav.knowledge"),
       collapsible: true,
       items: [
         {
           id: "knowledge-hub",
-          label: "Knowledge Hub",
+          label: t("shell.nav.knowledgeHub"),
           href: "/knowledge",
           permission: Permissions.Context.View,
           icon: <FolderTree className="h-4 w-4" />,
         },
         {
           id: "context-studio",
-          label: "Context Studio",
+          label: t("shell.nav.contextStudio"),
           href: "/contexts",
           permission: Permissions.Context.View,
           icon: <Layers className="h-4 w-4" />,
@@ -76,26 +77,26 @@ export function buildNavigation(): NavigationGroup[] {
     },
     {
       id: "marketplace",
-      title: "Marketplace",
+      title: t("shell.nav.marketplace"),
       collapsible: true,
       items: [
         {
           id: "marketplace-explore",
-          label: "Explore",
+          label: t("shell.nav.explore"),
           href: "/marketplace",
           permission: Permissions.Marketplace.Browse,
           icon: <Store className="h-4 w-4" />,
         },
         {
           id: "marketplace-packages",
-          label: "My packages",
+          label: t("shell.nav.myPackages"),
           href: "/marketplace/my-packages",
           permission: Permissions.Package.View,
           icon: <PackageOpen className="h-4 w-4" />,
         },
         {
           id: "marketplace-requests",
-          label: "Requests",
+          label: t("shell.nav.requests"),
           href: "/marketplace/requests",
           permission: Permissions.Marketplace.Browse,
           icon: <GitPullRequest className="h-4 w-4" />,
@@ -104,26 +105,26 @@ export function buildNavigation(): NavigationGroup[] {
     },
     {
       id: "insights",
-      title: "Test & insights",
+      title: t("shell.nav.insights"),
       collapsible: true,
       items: [
         {
           id: "playground",
-          label: "Playground",
+          label: t("shell.nav.playground"),
           href: "/playground",
           permission: Permissions.Context.View,
           icon: <TestTube2 className="h-4 w-4" />,
         },
         {
           id: "usage",
-          label: "Usage",
+          label: t("shell.nav.usage"),
           href: "/usage",
           permission: Permissions.Config.View,
           icon: <BarChart3 className="h-4 w-4" />,
         },
         {
           id: "activity",
-          label: "Activity",
+          label: t("shell.nav.activity"),
           href: "/activity",
           permission: Permissions.Config.View,
           icon: <Activity className="h-4 w-4" />,
@@ -134,39 +135,40 @@ export function buildNavigation(): NavigationGroup[] {
 }
 
 const PAGE_TITLES: Record<string, string> = {
-  "/": "Overview",
-  "/ai/configuration": "Providers & models",
-  "/ai/routing": "Model routing",
-  "/knowledge": "Knowledge Hub",
-  "/contexts": "Context Studio",
-  "/marketplace": "Explore",
-  "/marketplace/my-packages": "My packages",
-  "/marketplace/requests": "Requests",
-  "/playground": "Playground",
-  "/usage": "Usage",
-  "/activity": "Activity",
+  "/": "overview",
+  "/ai/configuration": "providers",
+  "/ai/routing": "routing",
+  "/knowledge": "knowledgeHub",
+  "/contexts": "contextStudio",
+  "/marketplace": "explore",
+  "/marketplace/my-packages": "myPackages",
+  "/marketplace/requests": "requests",
+  "/playground": "playground",
+  "/usage": "usage",
+  "/activity": "activity",
 };
 
 const SECTION_OF: Record<string, string> = {
-  "/ai": "AI configuration",
-  "/knowledge": "Knowledge",
-  "/contexts": "Knowledge",
-  "/marketplace": "Marketplace",
-  "/playground": "Test & insights",
-  "/usage": "Test & insights",
-  "/activity": "Test & insights",
+  "/ai": "aiConfiguration",
+  "/knowledge": "knowledge",
+  "/contexts": "knowledge",
+  "/marketplace": "marketplace",
+  "/playground": "insights",
+  "/usage": "insights",
+  "/activity": "insights",
 };
 
-export function buildBreadcrumb(pathname: string) {
-  if (pathname === "/") return [{ label: "Overview" }];
+export function buildBreadcrumb(pathname: string, t: Translator) {
+  const nav = (key: string) => t(`shell.nav.${key}`);
+  if (pathname === "/") return [{ label: nav("overview") }];
 
   const root = `/${pathname.split("/")[1]}`;
-  const section = SECTION_OF[root];
-  const items: { label: string; href?: string }[] = section
-    ? [{ label: section }]
+  const sectionKey = SECTION_OF[root];
+  const items: { label: string; href?: string }[] = sectionKey
+    ? [{ label: nav(sectionKey) }]
     : [];
-  const title = PAGE_TITLES[pathname];
-  if (title) return [...items, { label: title }];
+  const titleKey = PAGE_TITLES[pathname];
+  if (titleKey) return [...items, { label: nav(titleKey) }];
 
   const parent = Object.keys(PAGE_TITLES)
     .filter(p => p !== "/" && pathname.startsWith(`${p}/`))
@@ -174,8 +176,8 @@ export function buildBreadcrumb(pathname: string) {
   if (parent)
     return [
       ...items,
-      { label: PAGE_TITLES[parent]!, href: parent },
-      { label: "Details" },
+      { label: nav(PAGE_TITLES[parent]!), href: parent },
+      { label: nav("details") },
     ];
   return items;
 }

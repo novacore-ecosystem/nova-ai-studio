@@ -1,0 +1,18 @@
+export const common = {
+  save: "Save",
+  cancel: "Cancel",
+  close: "Close",
+  delete: "Delete",
+  edit: "Edit",
+  retry: "Retry",
+  search: "Search",
+  clear: "Clear",
+  loading: "Loading",
+  none: "None",
+  any: "Any",
+  yes: "Yes",
+  no: "No",
+  viewOnly: "View only",
+  noPermission: "You do not have permission for this",
+  needsManage: "Needs permission to manage this",
+} as const;
