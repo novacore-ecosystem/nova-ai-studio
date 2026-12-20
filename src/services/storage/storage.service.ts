@@ -9,6 +9,7 @@ import type {
   MoveRequest,
   ResourceFile,
   ResourceUsage,
+  StorageQuota,
   UploadProgress,
   UploadRequest,
 } from "@/services/storage/storage.types";
@@ -27,23 +28,20 @@ export interface ContextResourceService {
   move(request: MoveRequest): Promise<void>;
   upload(
     request: UploadRequest,
-    onProgress: (progress: UploadProgress) => void): Promise<ResourceFile>;
+    onProgress: (progress: UploadProgress) => void,
+  ): Promise<ResourceFile>;
   getContent(id: string): Promise<string>;
-  saveContent(
-    id: string,
-    content: string,
-    note: string): Promise<ResourceFile>;
-  classify(
-    id: string,
-    category: string,
-    tags: string[]): Promise<ResourceFile>;
+  saveContent(id: string, content: string, note: string): Promise<ResourceFile>;
+  classify(id: string, category: string, tags: string[]): Promise<ResourceFile>;
   listVersions(id: string): Promise<FileVersion[]>;
   getUsage(fileIds: string[]): Promise<ResourceUsage[]>;
   getFolderUsage(folderId: string): Promise<ResourceUsage[]>;
+  getQuota(): Promise<StorageQuota>;
   delete(
     fileIds: string[],
     folderIds: string[],
-    force: boolean): Promise<DeleteReport>;
+    force: boolean,
+  ): Promise<DeleteReport>;
   listAudit(fileId?: string): Promise<AuditEntry[]>;
   createDownloadUrl(id: string): Promise<{ url: string; name: string }>;
 }

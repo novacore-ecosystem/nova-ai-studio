@@ -22,6 +22,7 @@ import { EditorDrawer } from "@/features/knowledge/components/EditorDrawer";
 import { FolderTree } from "@/features/knowledge/components/FolderTree";
 import { KnowledgeToolbar } from "@/features/knowledge/components/KnowledgeToolbar";
 import { MoveDialog } from "@/features/knowledge/components/MoveDialog";
+import { StorageUsage } from "@/features/knowledge/components/StorageUsage";
 import { ResourceList } from "@/features/knowledge/components/ResourceList";
 import { UploadDialog } from "@/features/knowledge/components/UploadDialog";
 import { useKnowledgeHubPage } from "@/features/knowledge/components/KnowledgeHubPage/useKnowledgeHubPage";
@@ -40,16 +41,19 @@ export function KnowledgeHubPage() {
   const { browse } = page;
 
   const tree = (
-    <FolderTree
-      folders={page.folders}
-      currentId={page.folderId}
-      onNavigate={id => {
-        page.navigate(id);
-        setTreeOpen(false);
-      }}
-      onDropEntries={page.dropEntries}
-      onRenameFolder={folder => page.setRenamingKey(`folder:${folder.id}`)}
-    />
+    <>
+      <FolderTree
+        folders={page.folders}
+        currentId={page.folderId}
+        onNavigate={id => {
+          page.navigate(id);
+          setTreeOpen(false);
+        }}
+        onDropEntries={page.dropEntries}
+        onRenameFolder={folder => page.setRenamingKey(`folder:${folder.id}`)}
+      />
+      <StorageUsage />
+    </>
   );
 
   return (

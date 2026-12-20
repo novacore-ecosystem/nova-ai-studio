@@ -111,3 +111,15 @@ export interface MoveRequest {
   folderIds: string[];
   targetFolderId: string | null;
 }
+
+export type QuotaGroup = "documents" | "media";
+
+export interface QuotaItem {
+  group: QuotaGroup;
+  usedBytes: number;
+  limitBytes: number;
+}
+
+export interface StorageQuota {
+  items: QuotaItem[];
+}

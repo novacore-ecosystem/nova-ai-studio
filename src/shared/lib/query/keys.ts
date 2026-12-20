@@ -8,6 +8,7 @@ export const keys = {
   browse: (query: unknown) => ["browse", query] as const,
   browseAll: ["browse"] as const,
   allFiles: ["files"] as const,
+  quota: ["files", "quota"] as const,
   categories: ["categories"] as const,
   tags: ["tags"] as const,
   versions: (id: string) => ["versions", id] as const,

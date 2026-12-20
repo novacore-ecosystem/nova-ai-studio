@@ -17,6 +17,12 @@ import {
   nowIso,
 } from "@/services/mock/helpers";
 import { getDb, mutateDb, nextId, type MockDb } from "@/services/mock/mock-db";
+/** Mock limits per group; the real ones will come from a shared tenant configuration */
+const QUOTA_LIMITS = {
+  documents: 20 * 1024 * 1024,
+  media: 200 * 1024 * 1024,
+};
+
 import { logActivity, logAudit } from "@/services/mock/mock-log";
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
@@ -31,7 +37,8 @@ function validateName(name: string): string {
   if (INVALID_NAME.test(trimmed))
     throw new MockError(
       "NameInvalid",
-      'Name cannot contain \\ / : * ? " < > |');
+      'Name cannot contain \\ / : * ? " < > |',
+    );
   if (trimmed.length > 120)
     throw new MockError("NameTooLong", "Name is longer than 120 characters");
 
@@ -46,7 +53,8 @@ function assertFileNameFree(
   db: MockDb,
   folderId: string | null,
   name: string,
-  exceptId?: string): void {
+  exceptId?: string,
+): void {
   const clash = db.files.some(
     f => f.folderId === folderId && f.id !== exceptId && sameName(f.name, name),
   );
@@ -58,7 +66,8 @@ function assertFolderNameFree(
   db: MockDb,
   parentId: string | null,
   name: string,
-  exceptId?: string): void {
+  exceptId?: string,
+): void {
   const clash = db.folders.some(
     f => f.parentId === parentId && f.id !== exceptId && sameName(f.name, name),
   );
@@ -91,7 +100,8 @@ function recomputePaths(db: MockDb, folderId: string): void {
 function uniqueFileName(
   db: MockDb,
   folderId: string | null,
-  name: string): string {
+  name: string,
+): string {
   if (!db.files.some(f => f.folderId === folderId && sameName(f.name, name)))
     return name;
 
@@ -190,7 +200,8 @@ function removeSelectors(db: MockDb, targets: Set<string>): number {
 
 async function simulateUpload(
   request: UploadRequest,
-  onProgress: (progress: UploadProgress) => void): Promise<void> {
+  onProgress: (progress: UploadProgress) => void,
+): Promise<void> {
   if (request.sizeBytes > MAX_UPLOAD_BYTES)
     throw new MockError("FileTooLarge", "File is larger than 25 MB");
 
@@ -202,12 +213,14 @@ async function simulateUpload(
     if (i === 4 && lower.includes("fail"))
       throw new MockError(
         "ScanFailed",
-        "Upload rejected by the (simulated) file scan");
+        "Upload rejected by the (simulated) file scan",
+      );
     if (i === 3 && lower.includes("flaky") && !flakyAttempts.has(lower)) {
       flakyAttempts.add(lower);
       throw new MockError(
         "NetworkError",
-        "Connection lost (simulated), retry should work");
+        "Connection lost (simulated), retry should work",
+      );
     }
   }
 }
@@ -293,6 +306,29 @@ export const mockStorageService: ContextResourceService = {
     return clone(findFile(getDb(), id));
   },
 
+  async getQuota() {
+    await delay(40, 100);
+    const used = { documents: 0, media: 0 };
+    for (const file of getDb().files) {
+      const group = file.kind === "image" ? "media" : "documents";
+      used[group] += file.sizeBytes;
+    }
+    return {
+      items: [
+        {
+          group: "documents",
+          usedBytes: used.documents,
+          limitBytes: QUOTA_LIMITS.documents,
+        },
+        {
+          group: "media",
+          usedBytes: used.media,
+          limitBytes: QUOTA_LIMITS.media,
+        },
+      ],
+    };
+  },
+
   async listAllFiles() {
     await delay();
     return clone(getDb().files);
@@ -313,11 +349,7 @@ export const mockStorageService: ContextResourceService = {
         updatedAt: now,
       };
       db.folders.push(folder);
-      logAudit(
-        db,
-        "CreateFolder",
-        clean,
-        `Created in ${folder.path}`);
+      logAudit(db, "CreateFolder", clean, `Created in ${folder.path}`);
       return clone(folder);
     });
   },
@@ -334,17 +366,8 @@ export const mockStorageService: ContextResourceService = {
       folder.name = clean;
       folder.updatedAt = nowIso();
       recomputePaths(db, id);
-      logAudit(
-        db,
-        "Rename",
-        previous,
-        `Folder renamed to ${clean}`);
-      logActivity(
-        db,
-        "Resource",
-        "Renamed folder",
-        previous,
-        `Now ${clean}`);
+      logAudit(db, "Rename", previous, `Folder renamed to ${clean}`);
+      logActivity(db, "Resource", "Renamed folder", previous, `Now ${clean}`);
       return clone(folder);
     });
   },
@@ -360,18 +383,8 @@ export const mockStorageService: ContextResourceService = {
       file.kind = fileKindOf(file.contentType, clean);
       file.updatedAt = nowIso();
       file.updatedBy = db.actor;
-      logAudit(
-        db,
-        "Rename",
-        previous,
-        `Renamed to ${clean}`,
-        id);
-      logActivity(
-        db,
-        "Resource",
-        "Renamed file",
-        previous,
-        `Now ${clean}`);
+      logAudit(db, "Rename", previous, `Renamed to ${clean}`, id);
+      logActivity(db, "Resource", "Renamed file", previous, `Now ${clean}`);
       return clone(file);
     });
   },
@@ -390,7 +403,8 @@ export const mockStorageService: ContextResourceService = {
         if (target && descendantFolderIds(db, folderId).includes(target))
           throw new MockError(
             "InvalidMove",
-            `Cannot move "${folder.name}" into itself`);
+            `Cannot move "${folder.name}" into itself`,
+          );
         assertFolderNameFree(db, target, folder.name, folderId);
       }
       for (const fileId of request.fileIds) {
@@ -403,23 +417,14 @@ export const mockStorageService: ContextResourceService = {
         folder.parentId = target;
         folder.updatedAt = nowIso();
         recomputePaths(db, folderId);
-        logAudit(
-          db,
-          "Move",
-          folder.name,
-          `Folder moved to ${destination}`);
+        logAudit(db, "Move", folder.name, `Folder moved to ${destination}`);
       }
       for (const fileId of request.fileIds) {
         const file = findFile(db, fileId);
         file.folderId = target;
         file.updatedAt = nowIso();
         file.updatedBy = db.actor;
-        logAudit(
-          db,
-          "Move",
-          file.name,
-          `Moved to ${destination}`,
-          fileId);
+        logAudit(db, "Move", file.name, `Moved to ${destination}`, fileId);
       }
       const count = request.fileIds.length + request.folderIds.length;
       logActivity(
@@ -427,7 +432,8 @@ export const mockStorageService: ContextResourceService = {
         "Resource",
         "Moved items",
         `${count} item(s)`,
-        `To ${destination}`);
+        `To ${destination}`,
+      );
     });
   },
 
@@ -437,7 +443,8 @@ export const mockStorageService: ContextResourceService = {
       const name = uniqueFileName(
         db,
         request.folderId,
-        validateName(request.name));
+        validateName(request.name),
+      );
       const kind = fileKindOf(request.contentType, name);
       const now = nowIso();
       const file: ResourceFile = {
@@ -473,13 +480,15 @@ export const mockStorageService: ContextResourceService = {
         "Upload",
         name,
         `Uploaded to ${pathOfFolder(db, request.folderId) || "/"}`,
-        file.id);
+        file.id,
+      );
       logActivity(
         db,
         "Resource",
         "Uploaded file",
         name,
-        `${request.sizeBytes} bytes`);
+        `${request.sizeBytes} bytes`,
+      );
       onProgress({ percent: 100 });
       return clone(file);
     });
@@ -502,7 +511,8 @@ export const mockStorageService: ContextResourceService = {
       if (file.kind !== "text")
         throw new MockError(
           "NotText",
-          "This file type cannot be edited as text");
+          "This file type cannot be edited as text",
+        );
       const now = nowIso();
       const sizeBytes = new TextEncoder().encode(content).length;
       file.currentVersion += 1;
@@ -527,13 +537,15 @@ export const mockStorageService: ContextResourceService = {
         "Edit",
         file.name,
         `Version ${file.currentVersion} saved`,
-        id);
+        id,
+      );
       logActivity(
         db,
         "Resource",
         "Edited file",
         file.name,
-        `Version ${file.currentVersion} saved`);
+        `Version ${file.currentVersion} saved`,
+      );
       return clone(file);
     });
   },
@@ -553,7 +565,8 @@ export const mockStorageService: ContextResourceService = {
         "Classify",
         file.name,
         `Category ${category || "none"}, tags ${file.tags.join(", ") || "none"}`,
-        id);
+        id,
+      );
       return clone(file);
     });
   },
@@ -628,17 +641,14 @@ export const mockStorageService: ContextResourceService = {
       for (const id of fileSet) delete db.versions[id];
       db.folders = db.folders.filter(f => !folderSet.has(f.id));
       for (const name of names)
-        logAudit(
-          db,
-          "Delete",
-          name,
-          "Moved out of the hub");
+        logAudit(db, "Delete", name, "Moved out of the hub");
       logActivity(
         db,
         "Resource",
         "Deleted items",
         `${fileSet.size} file(s), ${folderSet.size} folder(s)`,
-        force ? "Forced, selectors detached" : "No dependencies");
+        force ? "Forced, selectors detached" : "No dependencies",
+      );
       return {
         deletedFiles: fileSet.size,
         deletedFolders: folderSet.size,

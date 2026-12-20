@@ -204,3 +204,10 @@ export function fileUsage(ids: string[]) {
 export function downloadUrl(id: string) {
   return resources().createDownloadUrl(id);
 }
+
+export function useQuotaQuery() {
+  return useQuery({
+    queryKey: keys.quota,
+    queryFn: () => resources().getQuota(),
+  });
+}
