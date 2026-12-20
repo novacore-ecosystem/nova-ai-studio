@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useT, type Translator } from "@/shared/i18n";
 import { Folder, FolderOpen, Home } from "lucide-react";
 
 import type { FolderNode } from "@/services/storage/storage.types";
@@ -51,6 +52,7 @@ export function FolderPicker({
   onChange,
   disabledIds = [],
 }: FolderPickerProps) {
+  const t = useT();
   const rows = useMemo(
     () => flatten(folders, new Set(disabledIds)),
     [folders, disabledIds]);
@@ -58,7 +60,7 @@ export function FolderPicker({
   return (
     <div
       role="listbox"
-      aria-label="Destination folder"
+      aria-label={t("knowledge.dialogs.destination")}
       className="max-h-64 overflow-y-auto rounded-md border border-border p-1"
     >
       <button
@@ -68,7 +70,8 @@ export function FolderPicker({
         onClick={() => onChange(null)}
         className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm ${value === null ? "bg-primary/10 font-medium" : "hover:bg-accent"}`}
       >
-        <Home className="size-4 text-muted-foreground" /> Top level
+        <Home className="size-4 text-muted-foreground" />{" "}
+        {t("knowledge.dialogs.topLevel")}
       </button>
       {rows.map(({ folder, depth, disabled }) => {
         const selected = value === folder.id;
@@ -95,8 +98,10 @@ export function FolderPicker({
 
 export function folderPathLabel(
   folders: FolderNode[],
-  id: string | null): string {
-  if (!id) return "Top level";
+  id: string | null,
+  t: Translator): string {
+  if (!id) return t("knowledge.dialogs.topLevel");
 
-  return folders.find(f => f.id === id)?.path ?? "Unknown folder";
+  return folders.find(f => f.id === id)?.path
+    ?? t("knowledge.dialogs.unknownFolder");
 }

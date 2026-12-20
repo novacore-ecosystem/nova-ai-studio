@@ -18,6 +18,7 @@ import {
   folderPathLabel,
 } from "@/features/knowledge/components/FolderPicker";
 import type { FolderNode } from "@/services/storage/storage.types";
+import { useT } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/error-message";
 import { formatBytes } from "@/shared/lib/format";
 
@@ -57,6 +58,7 @@ export function UploadDialog({
   initialFiles,
   onClose,
 }: UploadDialogProps) {
+  const t = useT();
   const upload = useUploadMutation();
   const input = useRef<HTMLInputElement>(null);
   const [folderId, setFolderId] = useState<string | null>(defaultFolderId);
@@ -128,9 +130,11 @@ export function UploadDialog({
     <Dialog open={open} onOpenChange={value => !value && !running && onClose()}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Upload files</DialogTitle>
+          <DialogTitle>{t("knowledge.dialogs.uploadTitle")}</DialogTitle>
           <DialogDescription>
-            Uploading to {folderPathLabel(folders, folderId)}
+            {t("knowledge.dialogs.uploadingTo", {
+              path: folderPathLabel(folders, folderId, t),
+            })}
           </DialogDescription>
         </DialogHeader>
 
@@ -150,13 +154,13 @@ export function UploadDialog({
           }`}
         >
           <UploadCloud className="size-7 text-muted-foreground" />
-          <p>Drop files here or</p>
+          <p>{t("knowledge.dialogs.dropHere")}</p>
           <Button
             variant="outline"
             size="sm"
             onClick={() => input.current?.click()}
           >
-            Choose files
+            {t("knowledge.dialogs.chooseFiles")}
           </Button>
           <input
             ref={input}
@@ -169,8 +173,7 @@ export function UploadDialog({
             }}
           />
           <p className="text-xs text-muted-foreground">
-            Demo rules: names containing &quot;fail&quot; are rejected by the
-            scan, &quot;flaky&quot; fails once, files over 25 MB are too large
+            {t("knowledge.dialogs.demoRules")}
           </p>
         </div>
 
@@ -184,7 +187,7 @@ export function UploadDialog({
           </div>
           <ul className="max-h-44 space-y-1 overflow-y-auto text-sm">
             {queue.length === 0 ? (
-              <li className="p-2 text-muted-foreground">No files yet</li>
+              <li className="p-2 text-muted-foreground">{t("knowledge.dialogs.noFilesYet")}</li>
             ) : null}
             {queue.map(item => (
               <li key={item.id} className="rounded-md border border-border p-2">
@@ -201,7 +204,9 @@ export function UploadDialog({
                   {item.status === "failed" ? (
                     <button
                       type="button"
-                      aria-label={`Retry ${item.file.name}`}
+                      aria-label={t("knowledge.dialogs.retry", {
+                        name: item.file.name,
+                      })}
                       onClick={() => send(item)}
                       disabled={running}
                     >
@@ -232,10 +237,14 @@ export function UploadDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={running}>
-            {allDone ? "Close" : "Cancel"}
+            {allDone
+              ? t("knowledge.dialogs.close")
+              : t("knowledge.dialogs.cancel")}
           </Button>
           <Button onClick={start} disabled={running || pending.length === 0}>
-            {running ? "Uploading..." : `Upload ${pending.length || ""}`.trim()}
+            {running
+              ? t("knowledge.dialogs.uploading")
+              : `${t("knowledge.dialogs.upload")} ${pending.length || ""}`.trim()}
           </Button>
         </DialogFooter>
       </DialogContent>

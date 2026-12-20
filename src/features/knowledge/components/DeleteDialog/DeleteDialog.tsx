@@ -20,7 +20,7 @@ import {
 } from "@/features/knowledge/knowledge.types";
 import type { ResourceUsage } from "@/services/storage/storage.types";
 import { errorMessage } from "@/shared/lib/error-message";
-import { pluralize } from "@/shared/lib/format";
+import { useT } from "@/shared/i18n";
 import { useToast } from "@/shared/toast";
 
 interface DeleteDialogProps {
@@ -34,6 +34,7 @@ export function DeleteDialog({
   onClose,
   onDeleted,
 }: DeleteDialogProps) {
+  const t = useT();
   const toast = useToast();
   const remove = useDeleteMutation();
   const [blocked, setBlocked] = useState<ResourceUsage[]>([]);
@@ -45,6 +46,10 @@ export function DeleteDialog({
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [entries]);
+
+  const itemsLabel = (count: number) => count === 1
+    ? t("knowledge.dialogs.itemOne")
+    : t("knowledge.dialogs.itemMany", { count });
 
   const run = async (force: boolean) => {
     if (!entries) return;
@@ -61,12 +66,14 @@ export function DeleteDialog({
         return;
       }
       toast.success(
-        `Deleted ${pluralize(report.deletedFiles + report.deletedFolders, "item")}`,
+        t("knowledge.dialogs.deleted", {
+          items: itemsLabel(report.deletedFiles + report.deletedFolders),
+        }),
       );
       onDeleted();
       onClose();
     } catch (error) {
-      toast.error("Could not delete", errorMessage(error));
+      toast.error(t("knowledge.dialogs.deleteFailed"), errorMessage(error));
     }
   };
 
@@ -92,46 +99,53 @@ export function DeleteDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Delete {entries ? pluralize(entries.length, "item") : ""}?
+            {t("knowledge.dialogs.deleteTitle", {
+              items: entries ? itemsLabel(entries.length) : "",
+            })}
           </DialogTitle>
           <DialogDescription>
-            {names}
-            {extra > 0 ? ` and ${extra} more` : ""}. Folders are deleted with
-            everything inside.
+            {t("knowledge.dialogs.deleteDescription", {
+              names,
+              more: extra > 0
+                ? t("knowledge.dialogs.andMore", { count: extra })
+                : "",
+            })}
           </DialogDescription>
         </DialogHeader>
         {blocked.length ? (
           <div className="space-y-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
             <p className="flex items-center gap-2 font-medium">
               <AlertTriangle className="size-4 text-warning" />
-              Still in use
+              {t("knowledge.dialogs.inUse")}
             </p>
             {configurations.length ? (
               <p>
-                Contexts: <b>{configurations.join(", ")}</b>
+                {t("knowledge.dialogs.usedContexts")}<b>{configurations.join(", ")}</b>
               </p>
             ) : null}
             {packages.length ? (
               <p>
-                Packages: <b>{packages.join(", ")}</b> (published snapshots stay
-                unchanged)
+                {t("knowledge.dialogs.usedPackages")}<b>{packages.join(", ")}</b>
+                {t("knowledge.dialogs.packagesNote")}
               </p>
             ) : null}
             <p className="text-muted-foreground">
-              Deleting anyway removes the files from these contexts.
+              {t("knowledge.dialogs.deleteAnyNote")}
             </p>
           </div>
         ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("knowledge.dialogs.cancel")}
           </Button>
           <Button
             variant="destructive"
             disabled={remove.isPending}
             onClick={() => run(blocked.length > 0)}
           >
-            {blocked.length ? "Delete anyway" : "Delete"}
+            {blocked.length
+              ? t("knowledge.dialogs.deleteAnyway")
+              : t("common.delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -4,6 +4,8 @@ import { memo, useMemo, useState, type DragEvent } from "react";
 import { ChevronRight, Folder, FolderOpen, Home } from "lucide-react";
 import { usePersistentState } from "@novacore-ecosystem/frontend-next-shadcn";
 
+import { useT } from "@/shared/i18n";
+
 import { DRAG_MIME } from "@/features/knowledge/knowledge.types";
 import type { FolderNode } from "@/services/storage/storage.types";
 
@@ -29,6 +31,7 @@ function acceptsDrop(event: DragEvent): boolean {
 
 /** Row of one folder; children render only while expanded (lazy by expansion) */
 const TreeNode = memo(function TreeNode(props: NodeProps) {
+  const t = useT();
   const {
     folder,
     childMap,
@@ -79,7 +82,9 @@ const TreeNode = memo(function TreeNode(props: NodeProps) {
         <button
           type="button"
           aria-label={
-            isOpen ? `Collapse ${folder.name}` : `Expand ${folder.name}`
+            isOpen
+              ? t("knowledge.dialogs.collapse", { name: folder.name })
+              : t("knowledge.dialogs.expand", { name: folder.name })
           }
           onClick={() => toggle(folder.id)}
           className={`flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-background ${kids.length ? "" : "invisible"}`}
@@ -115,6 +120,7 @@ const TreeNode = memo(function TreeNode(props: NodeProps) {
 
 /** Folder navigation; expanded state persists and survives structure changes */
 export function FolderTree(props: FolderTreeProps) {
+  const t = useT();
   const { folders, currentId, onNavigate, onDropEntries } = props;
   const [expanded, setExpanded] = usePersistentState<Record<string, boolean>>(
     "nova-ai-studio.knowledge.expanded",
@@ -159,7 +165,7 @@ export function FolderTree(props: FolderTreeProps) {
   };
 
   return (
-    <nav aria-label="Folders" className="space-y-1">
+    <nav aria-label={t("knowledge.dialogs.foldersNav")} className="space-y-1">
       <div
         onDragOver={event => {
           if (!acceptsDrop(event)) return;
@@ -187,7 +193,8 @@ export function FolderTree(props: FolderTreeProps) {
                 : "hover:bg-accent"
           }`}
         >
-          <Home className="size-4 text-muted-foreground" /> All files
+          <Home className="size-4 text-muted-foreground" />{" "}
+          {t("knowledge.dialogs.allFiles")}
         </button>
       </div>
       <ul role="tree">

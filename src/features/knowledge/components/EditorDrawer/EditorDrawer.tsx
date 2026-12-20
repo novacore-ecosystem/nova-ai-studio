@@ -24,6 +24,7 @@ import {
   useSaveContentMutation,
 } from "@/features/knowledge/api/knowledge.queries";
 import type { ResourceFile } from "@/services/storage/storage.types";
+import { useT } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 
@@ -44,6 +45,7 @@ function jsonHint(name: string, text: string): string | null {
 }
 
 export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
+  const t = useT();
   const toast = useToast();
   const content = useContentQuery(file?.id ?? null);
   const save = useSaveContentMutation();
@@ -78,12 +80,15 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
       const saved = await save.mutateAsync({
         id: file.id,
         content: text,
-        note: note.trim() || "Edited in Knowledge Hub",
+        note: note.trim() || t("knowledge.dialogs.editedNote"),
       });
-      toast.success(`Saved ${file.name}`, `Version ${saved.currentVersion}`);
+      toast.success(
+        t("knowledge.dialogs.saved", { name: file.name }),
+        t("knowledge.dialogs.version", { version: saved.currentVersion }),
+      );
       setNote("");
     } catch (error) {
-      toast.error("Could not save", errorMessage(error));
+      toast.error(t("knowledge.dialogs.saveFailed"), errorMessage(error));
     }
   };
 
@@ -103,12 +108,14 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
               {file?.name}
               {dirty ? (
                 <span className="text-xs font-normal text-warning">
-                  Unsaved changes
+                  {t("knowledge.dialogs.unsaved")}
                 </span>
               ) : null}
             </SheetTitle>
             <SheetDescription>
-              Saving creates version {(file?.currentVersion ?? 0) + 1}
+              {t("knowledge.dialogs.savingCreates", {
+                version: (file?.currentVersion ?? 0) + 1,
+              })}
             </SheetDescription>
           </SheetHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
@@ -116,7 +123,7 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
               <Skeleton className="h-full w-full" />
             ) : (
               <Textarea
-                aria-label="File content"
+                aria-label={t("knowledge.dialogs.fileContent")}
                 value={text}
                 spellCheck={false}
                 onChange={event => setText(event.target.value)}
@@ -132,12 +139,14 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
             {hint ? <p className="text-xs text-warning">{hint}</p> : null}
             <div className="flex gap-2">
               <Input
-                placeholder="Version note (optional)"
+                placeholder={t("knowledge.dialogs.versionNote")}
                 value={note}
                 onChange={event => setNote(event.target.value)}
               />
               <Button onClick={submit} disabled={!dirty || save.isPending}>
-                {save.isPending ? "Saving..." : "Save"}
+                {save.isPending
+                  ? t("knowledge.dialogs.saving")
+                  : t("knowledge.dialogs.save")}
               </Button>
             </div>
           </div>
@@ -146,14 +155,16 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
       <Dialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Discard changes?</DialogTitle>
+            <DialogTitle>{t("knowledge.dialogs.discardTitle")}</DialogTitle>
             <DialogDescription>
-              Your edits to {file?.name} have not been saved.
+              {t("knowledge.dialogs.discardDescription", {
+                name: file?.name ?? "",
+              })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmDiscard(false)}>
-              Keep editing
+              {t("knowledge.dialogs.keepEditing")}
             </Button>
             <Button
               variant="destructive"
@@ -163,7 +174,7 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
                 onClose();
               }}
             >
-              Discard
+              {t("knowledge.dialogs.discard")}
             </Button>
           </DialogFooter>
         </DialogContent>

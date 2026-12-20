@@ -18,7 +18,8 @@ import {
   type Entry,
 } from "@/features/knowledge/knowledge.types";
 import type { FolderNode } from "@/services/storage/storage.types";
-import { pluralize } from "@/shared/lib/format";
+import { useT } from "@/shared/i18n";
+
 
 interface MoveDialogProps {
   entries: Entry[] | null;
@@ -37,6 +38,11 @@ export function MoveDialog({
   onClose,
   onMove,
 }: MoveDialogProps) {
+  const t = useT();
+  const count = entries?.length ?? 0;
+  const items = count === 1
+    ? t("knowledge.dialogs.itemOne")
+    : t("knowledge.dialogs.itemMany", { count });
   const [target, setTarget] = useState<string | null>(currentFolderId);
   const [busy, setBusy] = useState(false);
 
@@ -46,15 +52,15 @@ export function MoveDialog({
     },
     [entries, currentFolderId]);
 
-  const items = entries ? splitKeys(entries.map(entryKey)) : null;
+  const moved = entries ? splitKeys(entries.map(entryKey)) : null;
   const blocked =
     entries?.filter(e => e.type === "folder").map(e => e.id) ?? [];
 
   const submit = async () => {
-    if (!items) return;
+    if (!moved) return;
 
     setBusy(true);
-    await onMove(items, target);
+    await onMove(moved, target);
     setBusy(false);
     onClose();
   };
@@ -63,10 +69,10 @@ export function MoveDialog({
     <Dialog open={!!entries} onOpenChange={open => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Move to folder</DialogTitle>
+          <DialogTitle>{t("knowledge.dialogs.moveTitle")}</DialogTitle>
           <DialogDescription>
             {entries
-              ? `Choose where ${pluralize(entries.length, "item")} should go`
+              ? t("knowledge.dialogs.moveDescription", { items })
               : ""}
           </DialogDescription>
         </DialogHeader>
@@ -80,10 +86,12 @@ export function MoveDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("knowledge.dialogs.cancel")}
           </Button>
           <Button onClick={submit} disabled={busy}>
-            {busy ? "Moving..." : "Move here"}
+            {busy
+              ? t("knowledge.dialogs.moving")
+              : t("knowledge.dialogs.moveHere")}
           </Button>
         </DialogFooter>
       </DialogContent>

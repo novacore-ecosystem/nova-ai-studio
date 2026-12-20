@@ -6,3 +6,5 @@ import { useTranslation } from "@novacore-ecosystem/frontend-next-shadcn";
 export function useT() {
   return useTranslation().t;
 }
+
+export type Translator = ReturnType<typeof useT>;
