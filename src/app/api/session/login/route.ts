@@ -4,7 +4,7 @@ import {
   encodeMockSession,
   mockLogin,
 } from "@/shared/auth/server/mock-auth.adapter";
-import { tenancyLogin } from "@/shared/auth/server/tenancy-auth.adapter";
+import { accountLogin } from "@/shared/auth/server/account-auth.adapter";
 import { resolveAuthMode } from "@/shared/lib/env";
 import { sessionCookie } from "@/shared/lib/server/session";
 
@@ -31,16 +31,18 @@ export async function POST(request: NextRequest): Promise<Response> {
     const response = Response.json({ success: true, data: {} });
     response.headers.append(
       "set-cookie",
-      sessionCookie(encodeMockSession(user), Date.now() + 8 * 3600_000));
+      sessionCookie(encodeMockSession(user), Date.now() + 8 * 3600_000),
+    );
     return response;
   }
 
-  const result = await tenancyLogin(username, password);
+  const result = await accountLogin(username, password);
   if ("error" in result) return failure(result.error, result.status);
 
   const response = Response.json({ success: true, data: {} });
   response.headers.append(
     "set-cookie",
-    sessionCookie(result.token, result.expiresAt));
+    sessionCookie(result.token, result.expiresAt),
+  );
   return response;
 }

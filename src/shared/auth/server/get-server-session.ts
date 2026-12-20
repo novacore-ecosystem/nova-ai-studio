@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 
 import type { SessionUser } from "@/shared/auth/session.types";
 import { decodeMockSession } from "@/shared/auth/server/mock-auth.adapter";
-import { userFromToken } from "@/shared/auth/server/tenancy-auth.adapter";
+import { userFromToken } from "@/shared/auth/server/account-auth.adapter";
 import { resolveAuthMode } from "@/shared/lib/env";
 import { SESSION_COOKIE, tokenExpiry } from "@/shared/lib/server/session";
 

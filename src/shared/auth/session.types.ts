@@ -8,4 +8,4 @@ export interface SessionUser {
 }
 
 /** How the server authenticates; `mock` is refused in production builds */
-export type AuthMode = "mock" | "tenancy";
+export type AuthMode = "mock" | "accounts";

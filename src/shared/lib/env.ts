@@ -16,9 +16,10 @@ export function serverApiOrigin(): string {
  */
 export function resolveAuthMode(): AuthMode {
   const wanted = process.env.AUTH_MODE?.trim().toLowerCase();
-  if (process.env.NODE_ENV === "production") return "tenancy";
+  if (process.env.NODE_ENV === "production") return "accounts";
 
-  return wanted === "tenancy" ? "tenancy" : "mock";
+  // "tenancy" is the old name of the real mode and still accepted
+  return wanted === "accounts" || wanted === "tenancy" ? "accounts" : "mock";
 }
 
 export const serverEnv = {

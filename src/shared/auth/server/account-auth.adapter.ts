@@ -8,18 +8,19 @@ interface LoginEnvelope {
   data?: { accessToken?: string };
 }
 
-export interface TenancyLoginResult {
+export interface AccountLoginResult {
   token: string;
   expiresAt: number | null;
 }
 
 /**
- * Real login through the tenancy service, same exchange the other apps use.
+ * Real login through the account service, the one sign-in of the suite.
  * Not verified against a running backend in the prototype phase
  */
-export async function tenancyLogin(
+export async function accountLogin(
   username: string,
-  password: string): Promise<TenancyLoginResult | { error: string; status: number }> {
+  password: string,
+): Promise<AccountLoginResult | { error: string; status: number }> {
   const origin = serverApiOrigin();
   if (!origin) return { error: "API proxy is not configured", status: 500 };
 
@@ -34,15 +35,13 @@ export async function tenancyLogin(
 
   let upstream: Response;
   try {
-    upstream = await fetch(
-      `${origin}/api/tenancy/auth/login`,
-      {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ username, password }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(30_000),
-      });
+    upstream = await fetch(`${origin}/api/accounts/auth/login`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ identifier: username, password }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+    });
   } catch {
     return { error: "Backend is unreachable", status: 502 };
   }
@@ -59,19 +58,23 @@ export async function tenancyLogin(
   return { token, expiresAt: tokenExpiry(token) };
 }
 
-interface TokenClaims {
-  sub?: string;
-  name?: string;
-  email?: string;
-  tenant_id?: string;
-  tenant_name?: string;
-  role?: string | string[];
-  permission?: string | string[];
-  permissions?: string | string[];
-}
+const SOAP = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims";
 
-const asList = (value: string | string[] | undefined) =>
+type ClaimValue = string | string[] | undefined;
+
+type TokenClaims = Record<string, ClaimValue>;
+
+const asList = (value: ClaimValue) =>
   value === undefined ? [] : Array.isArray(value) ? value : [value];
+
+/** First claim present under any of the names the account service may use */
+const first = (claims: TokenClaims, ...names: string[]) => {
+  for (const name of names) {
+    const [value] = asList(claims[name]);
+    if (value) return value;
+  }
+  return undefined;
+};
 
 /** Best-effort identity from token claims; the backend has no /me yet */
 export function userFromToken(token: string): SessionUser | null {
@@ -82,18 +85,20 @@ export function userFromToken(token: string): SessionUser | null {
     const claims = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8"),
     ) as TokenClaims;
+    const email = first(claims, "email", `${SOAP}/emailaddress`);
     return {
-      id: claims.sub ?? "unknown",
-      name: claims.name ?? claims.email ?? "User",
-      email: claims.email ?? "",
+      id: first(claims, "sub", "nameid", `${SOAP}/nameidentifier`) ?? "unknown",
+      name:
+        first(claims, "name", "unique_name", `${SOAP}/name`) ?? email ?? "User",
+      email: email ?? "",
       roles: asList(claims.role),
       permissions: [
         ...asList(claims.permission),
         ...asList(claims.permissions),
       ],
       tenant: {
-        id: claims.tenant_id ?? "",
-        name: claims.tenant_name ?? "Tenant",
+        id: first(claims, "tenant_id") ?? "",
+        name: first(claims, "tenant_name") ?? "Tenant",
       },
     };
   } catch {
