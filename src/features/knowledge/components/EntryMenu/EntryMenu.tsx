@@ -18,6 +18,7 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import type { Entry } from "@/features/knowledge/knowledge.types";
+import { useT } from "@/shared/i18n";
 
 export type EntryAction =
   "open" | "edit" | "rename" | "move" | "download" | "details" | "delete";
@@ -38,13 +39,14 @@ export function EntryMenu({
   onAction,
   canManage,
 }: EntryMenuProps) {
+  const t = useT();
   const editable = entry.type === "file" && entry.file.kind === "text";
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Actions for ${entry.name}`}
+          aria-label={t("knowledge.menu.actionsFor", { name: entry.name })}
           onClick={event => event.stopPropagation()}
           className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
         >
@@ -54,23 +56,25 @@ export function EntryMenu({
       <DropdownMenuContent align="end" className="w-48">
         {entry.type === "folder" ? (
           <DropdownMenuItem onSelect={() => onAction("open")}>
-            Open
+            {t("knowledge.menu.open")}
           </DropdownMenuItem>
         ) : (
           <>
             <DropdownMenuItem onSelect={() => onAction("details")}>
-              <Info className="mr-2 size-4" /> Details
+              <Info className="mr-2 size-4" /> {t("knowledge.menu.details")}
             </DropdownMenuItem>
             {editable ? (
               <DropdownMenuItem
                 disabled={!canManage}
                 onSelect={() => onAction("edit")}
               >
-                <PenLine className="mr-2 size-4" /> Edit content
+                <PenLine className="mr-2 size-4" />{" "}
+                {t("knowledge.menu.editContent")}
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem onSelect={() => onAction("download")}>
-              <Download className="mr-2 size-4" /> Download
+              <Download className="mr-2 size-4" />{" "}
+              {t("knowledge.menu.download")}
             </DropdownMenuItem>
           </>
         )}
@@ -79,14 +83,14 @@ export function EntryMenu({
           disabled={!canManage}
           onSelect={() => onAction("rename")}
         >
-          <Pencil className="mr-2 size-4" /> Rename
+          <Pencil className="mr-2 size-4" /> {t("knowledge.menu.rename")}
           <span className="ml-auto text-xs text-muted-foreground">F2</span>
         </DropdownMenuItem>
         <DropdownMenuItem
           disabled={!canManage}
           onSelect={() => onAction("move")}
         >
-          <FolderInput className="mr-2 size-4" /> Move to…
+          <FolderInput className="mr-2 size-4" /> {t("knowledge.menu.moveTo")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -94,7 +98,7 @@ export function EntryMenu({
           destructive
           onSelect={() => onAction("delete")}
         >
-          <Trash2 className="mr-2 size-4" /> Delete
+          <Trash2 className="mr-2 size-4" /> {t("knowledge.menu.delete")}
           <span className="ml-auto text-xs opacity-70">Del</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

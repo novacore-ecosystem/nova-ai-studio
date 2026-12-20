@@ -24,20 +24,27 @@ import {
   type Entry,
   type ViewMode,
 } from "@/features/knowledge/knowledge.types";
+import { useT } from "@/shared/i18n";
 import { formatBytes } from "@/shared/lib/format";
 import { InlineRename } from "@/shared/ui";
 
 export interface ResourceListProps {
   entries: Entry[];
   view: ViewMode;
+  /** Checkboxes and bulk actions show only while this is on */
+  selectMode: boolean;
   selection: Set<string>;
   activeKey: string | null;
   renamingKey: string | null;
   canManage: boolean;
   categoryName: (key: string) => string;
+  /** Moves the focus to one row without touching the selection */
+  onFocus: (key: string) => void;
+  /** Called by the checkbox of a row */
   onSelect: (key: string, event: { shift: boolean; toggle: boolean }) => void;
   onToggleAll: (checked: boolean) => void;
-  onOpen: (entry: Entry) => void;
+  /** Double click or Enter */
+  onOpenRow: (entry: Entry) => void;
   onAction: (entry: Entry, action: EntryAction) => void;
   onRenamingChange: (key: string | null) => void;
   onRename: (entry: Entry, name: string) => Promise<unknown>;
@@ -55,22 +62,15 @@ function useRowBehavior(props: ResourceListProps) {
     event.dataTransfer.effectAllowed = "move";
   };
 
-  const click = (entry: Entry, event: MouseEvent) => {
-    props.onSelect(
-      entryKey(entry),
-      {
-        shift: event.shiftKey,
-        toggle: event.ctrlKey || event.metaKey,
-      });
-  };
+  const click = (entry: Entry) => props.onFocus(entryKey(entry));
 
   const keyDown = (entry: Entry, event: KeyboardEvent) => {
     if (event.target !== event.currentTarget) return;
 
     if (event.key === "Enter") {
       event.preventDefault();
-      props.onOpen(entry);
-    } else if (event.key === " ") {
+      props.onOpenRow(entry);
+    } else if (event.key === " " && props.selectMode) {
       event.preventDefault();
       props.onSelect(entryKey(entry), { shift: false, toggle: true });
     }
@@ -79,12 +79,37 @@ function useRowBehavior(props: ResourceListProps) {
   const contextMenu = (entry: Entry, event: MouseEvent) => {
     event.preventDefault();
     const key = entryKey(entry);
-    if (!props.selection.has(key))
-      props.onSelect(key, { shift: false, toggle: false });
+    props.onFocus(key);
     setMenuKey(key);
   };
 
   return { menuKey, setMenuKey, dragStart, click, keyDown, contextMenu };
+}
+
+const VISIBLE_TAGS = 2;
+
+/** Fixed width cell: two tags at most, the rest collapse into a counter */
+function TagCell({ tags }: { tags: string[] }) {
+  const rest = tags.slice(VISIBLE_TAGS);
+  return (
+    <span className="flex w-full flex-nowrap items-center gap-1 overflow-hidden">
+      {tags.slice(0, VISIBLE_TAGS).map(tag => (
+        <Badge
+          key={tag}
+          variant="outline"
+          title={tag}
+          className="block max-w-[5.5rem] shrink truncate"
+        >
+          {tag}
+        </Badge>
+      ))}
+      {rest.length > 0 ? (
+        <Badge variant="secondary" title={rest.join(", ")} className="shrink-0">
+          +{rest.length}
+        </Badge>
+      ) : null}
+    </span>
+  );
 }
 
 function NameCell({
@@ -113,6 +138,7 @@ function NameCell({
 }
 
 function TableView(props: ResourceListProps) {
+  const t = useT();
   const row = useRowBehavior(props);
   const [overKey, setOverKey] = useState<string | null>(null);
   const all =
@@ -125,20 +151,32 @@ function TableView(props: ResourceListProps) {
       <table className="w-full min-w-[40rem] text-sm">
         <thead className="border-b border-border text-left text-xs text-muted-foreground">
           <tr>
-            <th className="w-10 px-3 py-2">
-              <Checkbox
-                aria-label="Select all"
-                checked={all ? true : some ? "indeterminate" : false}
-                onCheckedChange={checked => props.onToggleAll(checked === true)}
-              />
+            {props.selectMode ? (
+              <th className="w-10 px-3 py-2">
+                <Checkbox
+                  aria-label={t("knowledge.list.selectAll")}
+                  checked={all ? true : some ? "indeterminate" : false}
+                  onCheckedChange={checked =>
+                    props.onToggleAll(checked === true)
+                  }
+                />
+              </th>
+            ) : null}
+            <th className="px-3 py-2 font-medium">
+              {t("knowledge.list.name")}
             </th>
-            <th className="px-3 py-2 font-medium">Name</th>
             <th className="hidden px-3 py-2 font-medium md:table-cell">
-              Category
+              {t("knowledge.list.category")}
             </th>
-            <th className="hidden px-3 py-2 font-medium lg:table-cell">Tags</th>
-            <th className="hidden px-3 py-2 font-medium sm:table-cell">Size</th>
-            <th className="px-3 py-2 font-medium">Modified</th>
+            <th className="hidden w-52 px-3 py-2 font-medium lg:table-cell">
+              {t("knowledge.list.tags")}
+            </th>
+            <th className="hidden px-3 py-2 font-medium sm:table-cell">
+              {t("knowledge.list.size")}
+            </th>
+            <th className="px-3 py-2 font-medium">
+              {t("knowledge.list.modified")}
+            </th>
             <th className="w-10 px-3 py-2" />
           </tr>
         </thead>
@@ -174,8 +212,8 @@ function TableView(props: ResourceListProps) {
                   event.preventDefault();
                   props.onDropOnFolder(entry.id, event);
                 }}
-                onClick={event => row.click(entry, event)}
-                onDoubleClick={() => props.onOpen(entry)}
+                onClick={() => row.click(entry)}
+                onDoubleClick={() => props.onOpenRow(entry)}
                 onKeyDown={event => row.keyDown(entry, event)}
                 onContextMenu={event => row.contextMenu(entry, event)}
                 className={`cursor-default outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
@@ -188,20 +226,30 @@ function TableView(props: ResourceListProps) {
                         : "hover:bg-accent/40"
                 }`}
               >
-                <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
-                  <Checkbox
-                    aria-label={`Select ${entry.name}`}
-                    checked={selected}
-                    onCheckedChange={() =>
+                {props.selectMode ? (
+                  <td
+                    className="px-3 py-2"
+                    onClick={event => {
+                      event.stopPropagation();
                       props.onSelect(
 key,
 {
-                        shift: false,
+                        shift: event.shiftKey,
                         toggle: true,
-                      })
-                    }
-                  />
-                </td>
+                      });
+                    }}
+                  >
+                    <Checkbox
+                      aria-label={t(
+"knowledge.list.selectRow",
+{
+                        name: entry.name,
+                      })}
+                      checked={selected}
+                      onCheckedChange={() => undefined}
+                    />
+                  </td>
+                ) : null}
                 <td className="max-w-0 px-3 py-2">
                   <NameCell entry={entry} props={props} />
                 </td>
@@ -214,20 +262,9 @@ key,
                     <span className="text-muted-foreground">-</span>
                   )}
                 </td>
-                <td className="hidden px-3 py-2 lg:table-cell">
+                <td className="hidden w-52 max-w-52 px-3 py-2 lg:table-cell">
                   {entry.type === "file" ? (
-                    <span className="flex flex-wrap gap-1">
-                      {entry.file.tags.slice(0, 3).map(tag => (
-                        <Badge key={tag} variant="outline">
-                          {tag}
-                        </Badge>
-                      ))}
-                      {entry.file.tags.length > 3 ? (
-                        <span className="text-xs text-muted-foreground">
-                          +{entry.file.tags.length - 3}
-                        </span>
-                      ) : null}
-                    </span>
+                    <TagCell tags={entry.file.tags} />
                   ) : null}
                 </td>
                 <td className="hidden px-3 py-2 text-muted-foreground sm:table-cell">
@@ -263,6 +300,7 @@ key,
 }
 
 function GridView(props: ResourceListProps) {
+  const t = useT();
   const row = useRowBehavior(props);
   const [overKey, setOverKey] = useState<string | null>(null);
 
@@ -296,8 +334,8 @@ function GridView(props: ResourceListProps) {
               event.preventDefault();
               props.onDropOnFolder(entry.id, event);
             }}
-            onClick={event => row.click(entry, event)}
-            onDoubleClick={() => props.onOpen(entry)}
+            onClick={() => row.click(entry)}
+            onDoubleClick={() => props.onOpenRow(entry)}
             onKeyDown={event => row.keyDown(entry, event)}
             onContextMenu={event => row.contextMenu(entry, event)}
             className={`group relative flex flex-col items-center gap-2 rounded-lg border p-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring ${
@@ -308,23 +346,30 @@ function GridView(props: ResourceListProps) {
                   : "border-border bg-card hover:bg-accent/40"
             }`}
           >
-            <span
-              className="absolute left-2 top-2"
-              onClick={e => e.stopPropagation()}
-            >
-              <Checkbox
-                aria-label={`Select ${entry.name}`}
-                checked={selected}
-                onCheckedChange={() =>
+            {props.selectMode ? (
+              <span
+                className="absolute left-2 top-2"
+                onClick={event => {
+                  event.stopPropagation();
                   props.onSelect(
 key,
 {
-                    shift: false,
+                    shift: event.shiftKey,
                     toggle: true,
-                  })
-                }
-              />
-            </span>
+                  });
+                }}
+              >
+                <Checkbox
+                  aria-label={t(
+"knowledge.list.selectRow",
+{
+                    name: entry.name,
+                  })}
+                  checked={selected}
+                  onCheckedChange={() => undefined}
+                />
+              </span>
+            ) : null}
             <span className="absolute right-1 top-1">
               <EntryMenu
                 entry={entry}
@@ -343,7 +388,7 @@ key,
             <span className="text-xs text-muted-foreground">
               {entry.type === "file"
                 ? formatBytes(entry.file.sizeBytes)
-                : "Folder"}
+                : t("knowledge.list.folder")}
             </span>
           </div>
         );

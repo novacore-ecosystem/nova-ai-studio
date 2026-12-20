@@ -25,9 +25,11 @@ import { MoveDialog } from "@/features/knowledge/components/MoveDialog";
 import { ResourceList } from "@/features/knowledge/components/ResourceList";
 import { UploadDialog } from "@/features/knowledge/components/UploadDialog";
 import { useKnowledgeHubPage } from "@/features/knowledge/components/KnowledgeHubPage/useKnowledgeHubPage";
+import { useT } from "@/shared/i18n";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 
 export function KnowledgeHubPage() {
+  const t = useT();
   const page = useKnowledgeHubPage();
   const allFiles = useAllFilesQuery();
   const wide = useMediaQuery("(min-width: 1024px)");
@@ -53,8 +55,8 @@ export function KnowledgeHubPage() {
   return (
     <>
       <PageHeader
-        title="Knowledge Hub"
-        description="Organise the files your AI contexts are built from. Folders here are logical, not storage paths."
+        title={t("knowledge.title")}
+        description={t("knowledge.description")}
         actions={
           wide ? null : (
             <Button
@@ -62,7 +64,7 @@ export function KnowledgeHubPage() {
               size="sm"
               onClick={() => setTreeOpen(true)}
             >
-              <TreeIcon className="size-4" /> Folders
+              <TreeIcon className="size-4" /> {t("knowledge.folders")}
             </Button>
           )
         }
@@ -70,7 +72,7 @@ export function KnowledgeHubPage() {
       <div className="flex gap-4">
         {wide ? (
           <nav
-            aria-label="Folders"
+            aria-label={t("knowledge.folders")}
             className="w-60 shrink-0 self-start overflow-y-auto rounded-lg border border-border bg-card p-2"
           >
             {tree}
@@ -90,6 +92,8 @@ export function KnowledgeHubPage() {
             onNavigate={page.navigate}
             onDropEntries={page.dropEntries}
             canManage={page.canManage}
+            selectMode={page.selectMode}
+            onSelectMode={page.setSelectMode}
             search={page.filters.search}
             onSearch={page.setSearch}
             category={page.filters.category}
@@ -112,13 +116,13 @@ export function KnowledgeHubPage() {
             onNewFolder={page.newFolder}
           />
 
-          {page.selection.size > 0 ? (
+          {page.selectMode && page.selection.size > 0 ? (
             <div
               role="status"
               className="flex flex-wrap items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm"
             >
               <span className="font-medium">
-                {page.selection.size} selected
+                {t("knowledge.selected", { count: page.selection.size })}
               </span>
               <Button
                 size="sm"
@@ -126,7 +130,7 @@ export function KnowledgeHubPage() {
                 disabled={!page.canManage}
                 onClick={() => page.setMoveEntries(page.selectedEntries)}
               >
-                <FolderInput className="size-4" /> Move
+                <FolderInput className="size-4" /> {t("knowledge.move")}
               </Button>
               <Button
                 size="sm"
@@ -134,15 +138,15 @@ export function KnowledgeHubPage() {
                 disabled={!page.canManage}
                 onClick={() => page.setDeleteEntries(page.selectedEntries)}
               >
-                <Trash2 className="size-4" /> Delete
+                <Trash2 className="size-4" /> {t("common.delete")}
               </Button>
               <Button size="sm" variant="ghost" onClick={page.clearSelection}>
-                <X className="size-4" /> Clear
+                <X className="size-4" /> {t("knowledge.clearSelection")}
               </Button>
             </div>
           ) : null}
 
-          <div className="flex gap-4">
+          <div className="min-w-0">
             <div className="min-w-0 flex-1">
               {browse.isLoading ? <LoadingState /> : null}
               {browse.isError ? (
@@ -151,12 +155,14 @@ export function KnowledgeHubPage() {
               {browse.data && page.entries.length === 0 ? (
                 <EmptyState
                   title={
-                    page.filtering ? "No files match" : "This folder is empty"
+                    page.filtering
+                      ? t("knowledge.noMatch")
+                      : t("knowledge.empty")
                   }
                   description={
                     page.filtering
-                      ? "Try a different search or clear the filters."
-                      : "Upload files or drop them here to get started."
+                      ? t("knowledge.noMatchHint")
+                      : t("knowledge.emptyHint")
                   }
                 />
               ) : null}
@@ -164,14 +170,16 @@ export function KnowledgeHubPage() {
                 <ResourceList
                   entries={page.entries}
                   view={page.view}
+                  selectMode={page.selectMode}
                   selection={page.selection}
                   activeKey={page.activeKey}
                   renamingKey={page.renamingKey}
                   canManage={page.canManage}
                   categoryName={page.categoryName}
+                  onFocus={page.focus}
                   onSelect={page.select}
                   onToggleAll={page.toggleAll}
-                  onOpen={page.open}
+                  onOpenRow={page.openRow}
                   onAction={page.act}
                   onRenamingChange={page.setRenamingKey}
                   onRename={page.rename}
@@ -195,8 +203,8 @@ export function KnowledgeHubPage() {
       <Sheet open={treeOpen} onOpenChange={setTreeOpen}>
         <SheetContent side="left">
           <SheetHeader>
-            <SheetTitle>Folders</SheetTitle>
-            <SheetDescription>Choose a folder to browse</SheetDescription>
+            <SheetTitle>{t("knowledge.folders")}</SheetTitle>
+            <SheetDescription>{t("knowledge.folderPick")}</SheetDescription>
           </SheetHeader>
           <div className="overflow-y-auto p-2">{tree}</div>
         </SheetContent>

@@ -5,6 +5,7 @@ import {
   ArrowDownAZ,
   ArrowUpAZ,
   ChevronRight,
+  CheckSquare,
   FolderPlus,
   Home,
   LayoutGrid,
@@ -19,6 +20,7 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { DRAG_MIME, type ViewMode } from "@/features/knowledge/knowledge.types";
+import { useT } from "@/shared/i18n";
 import type {
   CategoryDefinition,
   FolderNode,
@@ -31,6 +33,8 @@ export interface KnowledgeToolbarProps {
   onNavigate: (id: string | null) => void;
   onDropEntries: (target: string | null, event: DragEvent) => void;
   canManage: boolean;
+  selectMode: boolean;
+  onSelectMode: (on: boolean) => void;
   search: string;
   onSearch: (value: string) => void;
   category: string;
@@ -87,26 +91,30 @@ function Crumb({
 }
 
 export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
+  const t = useT();
   const kindOptions = [
-    { value: "all", label: "Any type" },
-    { value: "text", label: "Text" },
-    { value: "image", label: "Image" },
-    { value: "pdf", label: "PDF" },
-    { value: "binary", label: "Other" },
+    { value: "all", label: t("knowledge.toolbar.anyType") },
+    { value: "text", label: t("knowledge.toolbar.typeText") },
+    { value: "image", label: t("knowledge.toolbar.typeImage") },
+    { value: "pdf", label: t("knowledge.toolbar.typePdf") },
+    { value: "binary", label: t("knowledge.toolbar.typeOther") },
   ];
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <nav aria-label="Folder path" className="flex flex-wrap items-center">
+        <nav
+          aria-label={t("knowledge.toolbar.path")}
+          className="flex flex-wrap items-center"
+        >
           {props.filtering ? (
             <span className="text-sm text-muted-foreground">
-              Search results across all folders
+              {t("knowledge.toolbar.searchResults")}
             </span>
           ) : (
             <>
               <Crumb
-                label="Knowledge"
+                label={t("knowledge.toolbar.rootName")}
                 icon={<Home className="size-3.5" />}
                 current={props.breadcrumb.length === 0}
                 onClick={() => props.onNavigate(null)}
@@ -128,19 +136,30 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
         </nav>
         <div className="flex items-center gap-2">
           <Button
+            variant={props.selectMode ? "secondary" : "outline"}
+            size="sm"
+            aria-pressed={props.selectMode}
+            onClick={() => props.onSelectMode(!props.selectMode)}
+          >
+            <CheckSquare className="size-4" />
+            {props.selectMode
+              ? t("knowledge.toolbar.selectDone")
+              : t("knowledge.toolbar.select")}
+          </Button>
+          <Button
             variant="outline"
             size="sm"
             onClick={props.onNewFolder}
             disabled={!props.canManage || props.filtering}
           >
-            <FolderPlus className="size-4" /> New folder
+            <FolderPlus className="size-4" /> {t("knowledge.toolbar.newFolder")}
           </Button>
           <Button
             size="sm"
             onClick={props.onUpload}
             disabled={!props.canManage}
           >
-            <Upload className="size-4" /> Upload
+            <Upload className="size-4" /> {t("knowledge.toolbar.upload")}
           </Button>
         </div>
       </div>
@@ -149,8 +168,8 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
         <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input
-            aria-label="Search files"
-            placeholder="Search all files"
+            aria-label={t("knowledge.toolbar.searchLabel")}
+            placeholder={t("knowledge.toolbar.searchPlaceholder")}
             className="pl-8"
             value={props.search}
             onChange={event => props.onSearch(event.target.value)}
@@ -163,7 +182,7 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
             props.onCategory(value === "all" ? "" : value)
           }
           options={[
-            { value: "all", label: "Any category" },
+            { value: "all", label: t("knowledge.toolbar.anyCategory") },
             ...props.categories.map(c => ({
               value: c.key,
               label: c.name,
@@ -175,7 +194,7 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
           value={props.tag || "all"}
           onValueChange={value => props.onTag(value === "all" ? "" : value)}
           options={[
-            { value: "all", label: "Any tag" },
+            { value: "all", label: t("knowledge.toolbar.anyTag") },
             ...props.tags.map(t => ({ value: t, label: t })),
           ]}
         />
@@ -189,7 +208,7 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
         />
         {props.filtering ? (
           <Button variant="ghost" size="sm" onClick={props.onClearFilters}>
-            Clear
+            {t("common.clear")}
           </Button>
         ) : null}
         <div className="ml-auto flex items-center gap-1">
@@ -198,16 +217,19 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
             value={props.sortKey}
             onValueChange={value => props.onSortKey(value as ResourceSortKey)}
             options={[
-              { value: "name", label: "Name" },
-              { value: "updatedAt", label: "Modified" },
-              { value: "sizeBytes", label: "Size" },
-              { value: "kind", label: "Type" },
+              { value: "name", label: t("knowledge.toolbar.sortName") },
+              {
+                value: "updatedAt",
+                label: t("knowledge.toolbar.sortModified"),
+              },
+              { value: "sizeBytes", label: t("knowledge.toolbar.sortSize") },
+              { value: "kind", label: t("knowledge.toolbar.sortType") },
             ]}
           />
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Toggle sort direction"
+            aria-label={t("knowledge.toolbar.sortDirection")}
             onClick={() =>
               props.onSortDirection(
                 props.sortDirection === "asc" ? "desc" : "asc",
@@ -223,7 +245,7 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
           <Button
             variant={props.view === "table" ? "secondary" : "ghost"}
             size="icon"
-            aria-label="List view"
+            aria-label={t("knowledge.toolbar.listView")}
             onClick={() => props.onView("table")}
           >
             <List className="size-4" />
@@ -231,7 +253,7 @@ export function KnowledgeToolbar(props: KnowledgeToolbarProps) {
           <Button
             variant={props.view === "grid" ? "secondary" : "ghost"}
             size="icon"
-            aria-label="Grid view"
+            aria-label={t("knowledge.toolbar.gridView")}
             onClick={() => props.onView("grid")}
           >
             <LayoutGrid className="size-4" />

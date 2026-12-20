@@ -33,6 +33,7 @@ import {
 import { Permissions } from "@/shared/authorization/permissions";
 import { useCan } from "@/shared/auth";
 import { errorMessage } from "@/shared/lib/error-message";
+import { useT } from "@/shared/i18n";
 import { useToast } from "@/shared/toast";
 import type {
   ResourceKind,
@@ -45,6 +46,7 @@ export function useKnowledgeHubPage() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const t = useT();
   const toast = useToast();
   const can = useCan();
   const canManage = can(Permissions.Context.Manage);
@@ -111,6 +113,7 @@ export function useKnowledgeHubPage() {
     [browse.data, filtering]);
 
   // Selection
+  const [selectMode, setSelectModeState] = useState(false);
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const anchor = useRef<string | null>(null);
@@ -154,6 +157,20 @@ export function useKnowledgeHubPage() {
     },
     [entries]);
 
+  const setSelectMode = useCallback(
+    (on: boolean) => {
+      setSelectModeState(on);
+      if (!on) setSelection(new Set());
+    },
+    []);
+
+  const focus = useCallback(
+    (key: string) => {
+      setActiveKey(key);
+      anchor.current = key;
+    },
+    []);
+
   const selectedEntries = useMemo(
     () => entries.filter(e => selection.has(entryKey(e))),
     [entries, selection]);
@@ -191,16 +208,17 @@ export function useKnowledgeHubPage() {
   const validateName = useCallback(
     (entry: Entry, name: string) => {
       const trimmed = name.trim();
-      if (!trimmed) return "Name is required";
+      if (!trimmed) return t("knowledge.messages.nameRequired");
 
-      if (FORBIDDEN_NAME.test(trimmed)) return "Name cannot contain / or \\";
+      if (FORBIDDEN_NAME.test(trimmed))
+        return t("knowledge.messages.nameSlash");
 
       if (siblingNames(entry).includes(trimmed.toLowerCase()))
-        return "An item with this name already exists here";
+        return t("knowledge.messages.nameTaken");
 
       return null;
     },
-    [siblingNames]);
+    [siblingNames, t]);
 
   const rename = useCallback(
     async (entry: Entry, name: string) => {
@@ -210,17 +228,18 @@ export function useKnowledgeHubPage() {
       const request = { id: entry.id, name: trimmed };
       if (entry.type === "folder") await renameFolder.mutateAsync(request);
       else await renameFile.mutateAsync(request);
-      toast.success(`Renamed to ${trimmed}`);
+      toast.success(t("knowledge.messages.renamed", { name: trimmed }));
     },
-    [renameFile, renameFolder, toast]);
+    [renameFile, renameFolder, toast, t]);
 
   const newFolder = useCallback(
     async () => {
       const existing = new Set(
         entries.filter(e => e.type === "folder").map(e => e.name),
       );
-      let name = "New folder";
-      for (let i = 2; existing.has(name); i++) name = `New folder ${i}`;
+      const base = t("knowledge.messages.newFolderName");
+      let name = base;
+      for (let i = 2; existing.has(name); i++) name = `${base} ${i}`;
       try {
         const folder = await createFolder.mutateAsync({
           parentId: folderId,
@@ -228,10 +247,10 @@ export function useKnowledgeHubPage() {
         });
         setRenamingKey(`folder:${folder.id}`);
       } catch (error) {
-        toast.error("Could not create the folder", errorMessage(error));
+        toast.error(t("knowledge.messages.createFailed"), errorMessage(error));
       }
     },
-    [entries, createFolder, folderId, toast]);
+    [entries, createFolder, folderId, toast, t]);
 
   const move = useCallback(
     async (
@@ -243,13 +262,17 @@ export function useKnowledgeHubPage() {
           targetFolderId: target,
         });
         const count = items.fileIds.length + items.folderIds.length;
-        toast.success(`Moved ${count} ${count === 1 ? "item" : "items"}`);
+        toast.success(
+          count === 1
+            ? t("knowledge.messages.movedOne")
+            : t("knowledge.messages.movedMany", { count }),
+        );
         setSelection(new Set());
       } catch (error) {
-        toast.error("Could not move", errorMessage(error));
+        toast.error(t("knowledge.messages.moveFailed"), errorMessage(error));
       }
     },
-    [moveMutation, toast]);
+    [moveMutation, toast, t]);
 
   const dropEntries = useCallback(
     (target: string | null, event: DragEvent) => {
@@ -283,6 +306,14 @@ export function useKnowledgeHubPage() {
     },
     [navigate]);
 
+  /** Double click or Enter on a row; in select mode folders stay shut */
+  const openRow = useCallback(
+    (entry: Entry) => {
+      if (!selectMode) open(entry);
+      else if (entry.type === "file") setDetailsId(entry.id);
+    },
+    [selectMode, open]);
+
   const act = useCallback(
     async (entry: Entry, action: EntryAction) => {
       const targets = selection.has(entryKey(entry))
@@ -310,14 +341,26 @@ export function useKnowledgeHubPage() {
         case "download":
           if (entry.type === "file") {
             const link = await downloadUrl(entry.id);
-            toast.info(`Download ready: ${link.name}`, "Mock download link");
+            toast.info(
+              t("knowledge.messages.downloadReady", { name: link.name }),
+              t("knowledge.messages.mockDownload"));
           }
           break;
       }
     },
-    [selection, selectedEntries, open, toast]);
+    [selection, selectedEntries, open, toast, t]);
 
   // Keyboard shortcuts
+  const activeEntry = entries.find(e => entryKey(e) === activeKey);
+  const keyTargets = useMemo(
+    () =>
+      selectedEntries.length
+        ? selectedEntries
+        : activeEntry
+          ? [activeEntry]
+          : [],
+    [selectedEntries, activeEntry]);
+
   useEffect(
     () => {
       const onKey = (event: KeyboardEvent) => {
@@ -325,17 +368,17 @@ export function useKnowledgeHubPage() {
         const typing = target.closest("input, textarea, [role=dialog]");
         if (typing) return;
 
-        const first = selectedEntries[0];
+        const first = keyTargets[0];
         if (event.key === "F2" && first && canManage) {
           event.preventDefault();
           setRenamingKey(entryKey(first));
+        } else if (event.key === "Delete" && keyTargets.length && canManage) {
+          setDeleteEntries(keyTargets);
         } else if (
-          event.key === "Delete" &&
-        selectedEntries.length &&
-        canManage
+          selectMode &&
+        (event.ctrlKey || event.metaKey) &&
+        event.key === "a"
         ) {
-          setDeleteEntries(selectedEntries);
-        } else if ((event.ctrlKey || event.metaKey) && event.key === "a") {
           event.preventDefault();
           toggleAll(true);
         } else if (event.key === "Escape") {
@@ -345,7 +388,7 @@ export function useKnowledgeHubPage() {
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
     },
-    [selectedEntries, canManage, toggleAll]);
+    [keyTargets, canManage, toggleAll, selectMode]);
 
   const clearFilters = () => {
     setSearch("");
@@ -385,6 +428,10 @@ export function useKnowledgeHubPage() {
     activeKey,
     selectedEntries,
     select,
+    selectMode,
+    setSelectMode,
+    focus,
+    openRow,
     toggleAll,
     clearSelection: () => setSelection(new Set()),
     renamingKey,

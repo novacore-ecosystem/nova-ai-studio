@@ -1,16 +1,16 @@
 "use client";
 
-import { PenLine, X } from "lucide-react";
+import { PenLine } from "lucide-react";
 import {
   Badge,
   Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
   RelativeTime,
   Select,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import {
@@ -23,7 +23,7 @@ import type {
   CategoryDefinition,
   ResourceFile,
 } from "@/services/storage/storage.types";
-import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { useT } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/error-message";
 import { formatBytes, formatDateTime } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
@@ -62,6 +62,7 @@ function Body({
   canManage,
   onEdit,
 }: Omit<DetailsPanelProps, "file" | "onClose"> & { file: ResourceFile }) {
+  const t = useT();
   const toast = useToast();
   const classify = useClassifyMutation();
   const versions = useVersionsQuery(file.id);
@@ -73,28 +74,39 @@ function Body({
     try {
       await classify.mutateAsync({ id: file.id, category, tags });
     } catch (error) {
-      toast.error("Could not update", errorMessage(error));
+      toast.error(t("knowledge.details.updateFailed"), errorMessage(error));
     }
   };
 
   return (
     <div className="space-y-5 p-4 text-sm">
       <dl className="grid grid-cols-[6rem_1fr] gap-y-1.5">
-        <dt className="text-muted-foreground">Path</dt>
+        <dt className="text-muted-foreground">{t("knowledge.details.path")}</dt>
         <dd className="break-all">{file.name}</dd>
-        <dt className="text-muted-foreground">Type</dt>
+        <dt className="text-muted-foreground">{t("knowledge.details.type")}</dt>
         <dd>{file.contentType}</dd>
-        <dt className="text-muted-foreground">Size</dt>
+        <dt className="text-muted-foreground">{t("knowledge.details.size")}</dt>
         <dd>{formatBytes(file.sizeBytes)}</dd>
-        <dt className="text-muted-foreground">Version</dt>
+        <dt className="text-muted-foreground">
+          {t("knowledge.details.version")}
+        </dt>
         <dd>v{file.currentVersion}</dd>
-        <dt className="text-muted-foreground">Updated</dt>
+        <dt className="text-muted-foreground">
+          {t("knowledge.details.updated")}
+        </dt>
         <dd>
-          <RelativeTime date={file.updatedAt} /> by {file.updatedBy}
+          {t(
+"knowledge.details.updatedBy",
+{
+            when: formatDateTime(file.updatedAt),
+            who: file.updatedBy,
+          })}
         </dd>
         {file.sourcePackage ? (
           <>
-            <dt className="text-muted-foreground">Imported from</dt>
+            <dt className="text-muted-foreground">
+              {t("knowledge.details.importedFrom")}
+            </dt>
             <dd>{file.sourcePackage}</dd>
           </>
         ) : null}
@@ -107,11 +119,11 @@ function Body({
           onClick={() => onEdit(file)}
           disabled={!canManage}
         >
-          <PenLine className="size-4" /> Edit content
+          <PenLine className="size-4" /> {t("knowledge.details.editContent")}
         </Button>
       ) : null}
 
-      <Section title="Classification">
+      <Section title={t("knowledge.details.classification")}>
         <Select
           value={file.category || "none"}
           disabled={!canManage}
@@ -119,7 +131,7 @@ function Body({
             update(value === "none" ? "" : value, file.tags)
           }
           options={[
-            { value: "none", label: "No category" },
+            { value: "none", label: t("knowledge.details.noCategory") },
             ...categories.map(c => ({
               value: c.key,
               label: c.name,
@@ -134,7 +146,7 @@ function Body({
         />
       </Section>
 
-      <Section title="Used by">
+      <Section title={t("knowledge.details.usedBy")}>
         {used && (used.configurations.length || used.packages.length) ? (
           <div className="flex flex-wrap gap-1.5">
             {used.configurations.map(c => (
@@ -144,18 +156,18 @@ function Body({
             ))}
             {used.packages.map(p => (
               <Badge key={p.id} variant="outline">
-                Package: {p.name}
+                {t("knowledge.details.package", { name: p.name })}
               </Badge>
             ))}
           </div>
         ) : (
           <p className="text-muted-foreground">
-            Not used by any context or package
+            {t("knowledge.details.notUsed")}
           </p>
         )}
       </Section>
 
-      <Section title="Versions">
+      <Section title={t("knowledge.details.versions")}>
         <ul className="space-y-1">
           {(versions.data ?? []).map(v => (
             <li key={v.versionNo} className="flex justify-between gap-2">
@@ -171,11 +183,11 @@ function Body({
         </ul>
       </Section>
 
-      <Section title="History">
+      <Section title={t("knowledge.details.history")}>
         <ul className="space-y-1">
           {(audit.data ?? []).slice(0, 8).map(a => (
             <li key={a.id} className="text-xs">
-              <b>{a.action}</b> by {a.actor}{" "}
+              <b>{a.action}</b> {t("knowledge.details.by", { actor: a.actor })}{" "}
               <span className="text-muted-foreground">
                 <RelativeTime date={a.at} />
               </span>
@@ -187,38 +199,20 @@ function Body({
   );
 }
 
-/** Side panel on wide screens, sheet below */
+/** Popup with everything about one file */
 export function DetailsPanel(props: DetailsPanelProps) {
-  const wide = useMediaQuery("(min-width: 1280px)");
+  const t = useT();
   const { file, onClose } = props;
 
-  if (wide) {
-    if (!file) return null;
-
-    return (
-      <aside className="w-80 shrink-0 overflow-y-auto rounded-lg border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border p-3">
-          <h2 className="truncate font-semibold">{file.name}</h2>
-          <button type="button" aria-label="Close details" onClick={onClose}>
-            <X className="size-4" />
-          </button>
-        </div>
-        <Body {...props} file={file} />
-      </aside>
-    );
-  }
-
   return (
-    <Sheet open={!!file} onOpenChange={open => !open && onClose()}>
-      <SheetContent>
-        <SheetHeader>
-          <SheetTitle>{file?.name}</SheetTitle>
-          <SheetDescription>File details</SheetDescription>
-        </SheetHeader>
-        <div className="overflow-y-auto">
-          {file ? <Body {...props} file={file} /> : null}
-        </div>
-      </SheetContent>
-    </Sheet>
+    <Dialog open={!!file} onOpenChange={open => !open && onClose()}>
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto p-0">
+        <DialogHeader className="border-b border-border p-4 pr-10">
+          <DialogTitle className="truncate">{file?.name}</DialogTitle>
+          <DialogDescription>{t("knowledge.details.title")}</DialogDescription>
+        </DialogHeader>
+        {file ? <Body {...props} file={file} /> : null}
+      </DialogContent>
+    </Dialog>
   );
 }
