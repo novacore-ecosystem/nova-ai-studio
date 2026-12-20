@@ -19,7 +19,6 @@ import {
   useRemoveCredentialMutation,
   useVerifyCredentialMutation,
 } from "@/features/ai-configuration/api/ai-configuration.queries";
-import { VERIFICATION_LABEL } from "@/features/ai-configuration/ai-labels";
 import { CredentialDialog } from "@/features/ai-configuration/components/AiConfigurationPage/CredentialDialog";
 import type { ProviderInfo } from "@/services/ai/ai.types";
 import { useCan } from "@/shared/auth";
@@ -27,8 +26,9 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { formatDateTime } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
+import { useT, type Translator } from "@/shared/i18n";
 
-function verificationBadge(provider: ProviderInfo) {
+function verificationBadge(provider: ProviderInfo, t: Translator) {
   const { verification } = provider.credential;
   const tone =
     verification === "SimulatedOk"
@@ -36,10 +36,11 @@ function verificationBadge(provider: ProviderInfo) {
       : verification === "SimulatedFailed"
         ? "destructive"
         : "neutral";
-  return <StatusBadge label={VERIFICATION_LABEL[verification]} tone={tone} />;
+  return <StatusBadge label={t(`aicfg.verif${verification}`)} tone={tone} />;
 }
 
 export function ProvidersPanel() {
+  const t = useT();
   const toast = useToast();
   const canManage = useCan()(Permissions.Config.Manage);
   const query = useProvidersQuery();
@@ -61,23 +62,23 @@ export function ProvidersPanel() {
 
   const providers = query.data ?? [];
   if (providers.length === 0)
-    return <EmptyState title="No providers in the catalog" />;
+    return <EmptyState title={t("aicfg.noProviders")} />;
 
   const runVerify = async (provider: ProviderInfo) => {
     try {
       const result = await verify.mutateAsync(provider.key);
       if (result.credential.verification === "SimulatedOk")
         toast.success(
-          "Check passed",
-          "Simulated: no request reached the provider",
+          t("aicfg.checkPassed"),
+          t("aicfg.checkPassedNote"),
         );
       else
         toast.error(
-          "Check failed",
-          "Simulated result for the demo key ending 0000",
+          t("aicfg.checkFailed"),
+          t("aicfg.checkFailedNote"),
         );
     } catch (e) {
-      toast.error("Could not run the check", errorMessage(e));
+      toast.error(t("aicfg.checkError"), errorMessage(e));
     }
   };
 
@@ -100,12 +101,12 @@ export function ProvidersPanel() {
                 </div>
                 <label className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground">
-                    {provider.enabled ? "Enabled" : "Disabled"}
+                    {provider.enabled ? t("aicfg.enabled") : t("aicfg.disabled")}
                   </span>
                   <Switch
                     checked={provider.enabled}
                     disabled={!canManage || toggle.isPending}
-                    aria-label={`Enable ${provider.name}`}
+                    aria-label={t("aicfg.enable", { name: provider.name })}
                     onCheckedChange={enabled =>
                       toggle.mutate({
                         key: provider.key,
@@ -120,9 +121,9 @@ export function ProvidersPanel() {
                 <dt className="text-muted-foreground">Platform key</dt>
                 <dd>
                   {provider.platformManaged ? (
-                    <Badge variant="info">Available</Badge>
+                    <Badge variant="info">{t("aicfg.available")}</Badge>
                   ) : (
-                    <Badge variant="secondary">Not offered</Badge>
+                    <Badge variant="secondary">{t("aicfg.notOffered")}</Badge>
                   )}
                 </dd>
                 <dt className="text-muted-foreground">Your key</dt>
@@ -133,10 +134,10 @@ export function ProvidersPanel() {
                         ••••••••
                         {provider.credential.hint}
                       </span>
-                      {verificationBadge(provider)}
+                      {verificationBadge(provider, t)}
                     </>
                   ) : (
-                    <Badge variant="outline">Not configured</Badge>
+                    <Badge variant="outline">{t("aicfg.notConfigured")}</Badge>
                   )}
                 </dd>
                 {configured && provider.credential.updatedAt ? (
@@ -155,7 +156,7 @@ export function ProvidersPanel() {
                     onClick={() => setEditing(provider)}
                   >
                     <KeyRound className="size-4" />
-                    {configured ? "Replace key" : "Add key"}
+                    {configured ? t("aicfg.replaceKey") : t("aicfg.addKey")}
                   </Button>
                   {configured ? (
                     <>
@@ -173,7 +174,7 @@ export function ProvidersPanel() {
                         ) : (
                           <ShieldCheck className="size-4" />
                         )}
-                        Check key (simulated)
+                        {t("aicfg.checkKey")}
                       </Button>
                       <Button
                         size="sm"
@@ -181,7 +182,7 @@ export function ProvidersPanel() {
                         onClick={() => setRemoving(provider)}
                       >
                         <Trash2 className="size-4" />
-                        Remove
+                        {t("aicfg.remove")}
                       </Button>
                     </>
                   ) : null}
@@ -195,15 +196,15 @@ export function ProvidersPanel() {
       <ConfirmDialog
         open={!!removing}
         onOpenChange={open => (open ? undefined : setRemoving(null))}
-        title={`Remove the ${removing?.name} key?`}
-        description="Features routed to this provider with your own key will stop working until another key is saved."
-        confirmLabel="Remove key"
+        title={t("aicfg.removeTitle", { name: removing?.name ?? "" })}
+        description={t("aicfg.removeDescription")}
+        confirmLabel={t("aicfg.removeKey")}
         loading={remove.isPending}
         onConfirm={async () => {
           if (!removing) return;
 
           await remove.mutateAsync(removing.key);
-          toast.success(`${removing.name} key removed`);
+          toast.success(t("aicfg.keyRemoved", { name: removing.name }));
           setRemoving(null);
         }}
       />

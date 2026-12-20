@@ -10,6 +10,7 @@ import type {
   ModelTier,
   ProviderInfo,
 } from "@/services/ai/ai.types";
+import { useT } from "@/shared/i18n";
 
 const NONE = "__none";
 
@@ -31,6 +32,7 @@ export function ModelSelector({
   disabled,
   idPrefix,
 }: ModelSelectorProps) {
+  const t = useT();
   const providerModels = models.filter(m => m.provider === value.provider);
 
   const setSource = (source: string) =>
@@ -57,7 +59,7 @@ export function ModelSelector({
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <FormField label="Credential source" htmlFor={`${idPrefix}-source`}>
+      <FormField label={t("aicfg.credentialSource")} htmlFor={`${idPrefix}-source`}>
         <Select
           id={`${idPrefix}-source`}
           disabled={disabled}
@@ -66,51 +68,54 @@ export function ModelSelector({
           options={[
             {
               value: "Platform",
-              label: "Platform key (managed by NovaCore)",
+              label: t("aicfg.platformKey"),
             },
-            { value: "Tenant", label: "Your own key" },
+            { value: "Tenant", label: t("aicfg.ownKey") },
           ]}
         />
       </FormField>
-      <FormField label="Provider" htmlFor={`${idPrefix}-provider`}>
+      <FormField label={t("aicfg.provider")} htmlFor={`${idPrefix}-provider`}>
         <Select
           id={`${idPrefix}-provider`}
           disabled={disabled}
           value={value.provider ?? NONE}
           onValueChange={setProvider}
           options={[
-            { value: NONE, label: "Any provider" },
+            { value: NONE, label: t("aicfg.anyProvider") },
             ...providers.map(p => ({
               value: p.key,
-              label: p.enabled ? p.name : `${p.name} (disabled)`,
+              label: p.enabled ? p.name : t("aicfg.disabledSuffix", { name: p.name }),
             })),
           ]}
         />
       </FormField>
-      <FormField label="Model" htmlFor={`${idPrefix}-model`}>
+      <FormField label={t("aicfg.model")} htmlFor={`${idPrefix}-model`}>
         <Select
           id={`${idPrefix}-model`}
           disabled={disabled || !value.provider}
           value={value.model ?? NONE}
           onValueChange={setModel}
           options={[
-            { value: NONE, label: "Choose from tier" },
+            { value: NONE, label: t("aicfg.fromTier") },
             ...providerModels.map(m => ({
               value: m.model,
-              label: m.enabled ? m.displayName : `${m.displayName} (disabled)`,
+              label: m.enabled ? m.displayName : t("aicfg.disabledSuffix", { name: m.displayName }),
             })),
           ]}
         />
       </FormField>
-      <FormField label="Tier" htmlFor={`${idPrefix}-tier`}>
+      <FormField label={t("aicfg.tier")} htmlFor={`${idPrefix}-tier`}>
         <Select
           id={`${idPrefix}-tier`}
           disabled={disabled}
           value={value.tier ?? NONE}
           onValueChange={setTier}
           options={[
-            { value: NONE, label: "Follow task profile" },
-            ...TIERS.map(t => ({ value: t, label: t })),
+            { value: NONE, label: t("aicfg.followProfile") },
+            ...TIERS.map(tier => ({
+              value: tier,
+              label: t(`aicfg.tier${tier}`),
+            })),
           ]}
         />
       </FormField>

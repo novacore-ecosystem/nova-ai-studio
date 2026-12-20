@@ -19,6 +19,7 @@ import { useSaveCredentialMutation } from "@/features/ai-configuration/api/ai-co
 import type { ProviderInfo } from "@/services/ai/ai.types";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 interface CredentialDialogProps {
   provider: ProviderInfo | null;
@@ -26,6 +27,7 @@ interface CredentialDialogProps {
 }
 
 export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
+  const t = useT();
   const toast = useToast();
   const save = useSaveCredentialMutation();
   const [secret, setSecret] = useState("");
@@ -45,8 +47,8 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
     try {
       await save.mutateAsync({ provider: provider.key, secret, baseUrl });
       toast.success(
-        `${provider.name} key saved`,
-        "Run a check to confirm it works",
+        t("aicfg.keySaved", { name: provider.name }),
+        t("aicfg.keySaveNote"),
       );
       close();
     } catch {
@@ -62,26 +64,28 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {replacing ? "Replace" : "Add"} {provider?.name} key
+            {replacing
+              ? t("aicfg.replaceTitle", { name: provider?.name ?? "" })
+              : t("aicfg.addTitle", { name: provider?.name ?? "" })}
           </DialogTitle>
           <DialogDescription>
             {replacing
-              ? `The saved key ending ${provider?.credential.hint} stays hidden. Saving replaces it.`
-              : "The key is write-only: once saved it can never be displayed again."}
+              ? t("aicfg.replaceNote", { hint: provider?.credential.hint ?? "" })
+              : t("aicfg.writeOnly")}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
-          <FormField label="API key" htmlFor="provider-secret">
+          <FormField label={t("aicfg.apiKey")} htmlFor="provider-secret">
             <PasswordInput
               id="provider-secret"
               autoComplete="off"
               value={secret}
               onChange={e => setSecret(e.target.value)}
-              placeholder="Paste the key"
+              placeholder={t("aicfg.pasteKey")}
             />
           </FormField>
           <FormField
-            label="Custom endpoint (optional)"
+            label={t("aicfg.endpoint")}
             htmlFor="provider-base-url"
           >
             <Input
@@ -93,8 +97,7 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
           </FormField>
           <p className="flex gap-2 rounded-md bg-muted p-3 text-xs text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-            Prototype note: nothing is sent anywhere. Only the last four
-            characters are kept to recognise the key.
+            {t("aicfg.prototypeNote")}
           </p>
           {save.error ? (
             <p role="alert" className="text-sm text-destructive">
@@ -104,14 +107,14 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={close} disabled={save.isPending}>
-            Cancel
+            {t("aicfg.cancel")}
           </Button>
           <Button
             onClick={() => void submit()}
             loading={save.isPending}
             disabled={!secret.trim()}
           >
-            Save key
+            {t("aicfg.saveKey")}
           </Button>
         </DialogFooter>
       </DialogContent>

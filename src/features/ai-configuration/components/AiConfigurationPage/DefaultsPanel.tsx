@@ -23,10 +23,12 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { formatDateTime } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 const NONE = "__none";
 
 export function DefaultsPanel() {
+  const t = useT();
   const toast = useToast();
   const canManage = useCan()(Permissions.Config.Manage);
   const { input, isLoading, isError, refetch } = useResolutionInput();
@@ -51,9 +53,9 @@ export function DefaultsPanel() {
     try {
       const saved = await save.mutateAsync(draft);
       setDraft(structuredClone(saved));
-      toast.success("Default configuration saved");
+      toast.success(t("aicfg.saved"));
     } catch (e) {
-      toast.error("Could not save", errorMessage(e));
+      toast.error(t("aicfg.saveFailed"), errorMessage(e));
     }
   };
 
@@ -62,10 +64,9 @@ export function DefaultsPanel() {
       <div className="space-y-6">
         <section className="space-y-4 rounded-lg border border-border bg-card p-4">
           <header>
-            <h3 className="font-semibold">Tenant default</h3>
+            <h3 className="font-semibold">{t("aicfg.tenantDefault")}</h3>
             <p className="text-sm text-muted-foreground">
-              Used by every application and feature that has no override of its
-              own.
+              {t("aicfg.tenantDefaultNote")}
             </p>
           </header>
           <ModelSelector
@@ -80,16 +81,15 @@ export function DefaultsPanel() {
         <section className="space-y-4 rounded-lg border border-border bg-card p-4">
           <header className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="font-semibold">Fallback</h3>
+              <h3 className="font-semibold">{t("aicfg.fallback")}</h3>
               <p className="text-sm text-muted-foreground">
-                Used when the effective model fails or its provider is
-                unavailable.
+                {t("aicfg.fallbackNote")}
               </p>
             </div>
             <Switch
               checked={draft.fallback.enabled}
               disabled={!canManage}
-              aria-label="Enable fallback"
+              aria-label={t("aicfg.enableFallback")}
               onCheckedChange={enabled =>
                 setDraft({
                   ...draft,
@@ -100,7 +100,7 @@ export function DefaultsPanel() {
           </header>
           {draft.fallback.enabled ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Fallback provider" htmlFor="fallback-provider">
+              <FormField label={t("aicfg.fallbackProvider")} htmlFor="fallback-provider">
                 <Select
                   id="fallback-provider"
                   disabled={!canManage}
@@ -118,7 +118,7 @@ export function DefaultsPanel() {
                   options={[
                     {
                       value: NONE,
-                      label: "Choose provider",
+                      label: t("aicfg.chooseProvider"),
                     },
                     ...input.providers.map(p => ({
                       value: p.key,
@@ -127,7 +127,7 @@ export function DefaultsPanel() {
                   ]}
                 />
               </FormField>
-              <FormField label="Fallback model" htmlFor="fallback-model">
+              <FormField label={t("aicfg.fallbackModel")} htmlFor="fallback-model">
                 <Select
                   id="fallback-model"
                   disabled={!canManage || !draft.fallback.provider}
@@ -142,7 +142,7 @@ export function DefaultsPanel() {
                     })
                   }
                   options={[
-                    { value: NONE, label: "Choose model" },
+                    { value: NONE, label: t("aicfg.chooseModel") },
                     ...fallbackModels.map(m => ({
                       value: m.model,
                       label: m.displayName,
@@ -160,37 +160,36 @@ export function DefaultsPanel() {
               loading={save.isPending}
               disabled={!dirty}
             >
-              Save changes
+              {t("aicfg.saveChanges")}
             </Button>
             <Button
               variant="ghost"
               disabled={!dirty || save.isPending}
               onClick={() => setDraft(structuredClone(input.defaults))}
             >
-              Discard
+              {t("aicfg.discard")}
             </Button>
             {dirty ? (
               <span className="text-xs text-muted-foreground">
-                Unsaved changes
+                {t("aicfg.unsaved")}
               </span>
             ) : input.defaults.updatedAt ? (
               <span className="text-xs text-muted-foreground">
-                Saved {formatDateTime(input.defaults.updatedAt)}
+                {t("aicfg.savedAt", { date: formatDateTime(input.defaults.updatedAt) })}
               </span>
             ) : null}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            You can view this configuration but not change it.
+            {t("aicfg.viewOnly")}
           </p>
         )}
       </div>
       <aside className="space-y-3">
-        <h3 className="font-semibold">Configuration status</h3>
+        <h3 className="font-semibold">{t("aicfg.status")}</h3>
         <ResolutionSummary resolution={preview} />
         <p className="text-xs text-muted-foreground">
-          Preview of the draft above. Order of precedence: function override,
-          application override, tenant default, platform default.
+          {t("aicfg.previewNote")}
         </p>
       </aside>
     </div>

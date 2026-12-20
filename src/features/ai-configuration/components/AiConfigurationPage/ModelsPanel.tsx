@@ -24,8 +24,10 @@ import type { ModelDefinition } from "@/services/ai/ai.types";
 import { useCan } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";
 import { formatCompact, formatMoney } from "@/shared/lib/format";
+import { useT } from "@/shared/i18n";
 
 export function ModelsPanel() {
+  const t = useT();
   const canManage = useCan()(Permissions.Model.Manage);
   const models = useModelsQuery();
   const providers = useProvidersQuery();
@@ -54,7 +56,7 @@ export function ModelsPanel() {
           <SearchInput
             value={search}
             onValueChange={setSearch}
-            placeholder="Search models"
+            placeholder={t("aicfg.searchModels")}
             className="w-64"
           />
         }
@@ -64,7 +66,7 @@ export function ModelsPanel() {
             value={provider}
             onValueChange={setProvider}
             options={[
-              { value: "all", label: "All providers" },
+              { value: "all", label: t("aicfg.allProviders") },
               ...(providers.data ?? []).map(p => ({
                 value: p.key,
                 label: p.name,
@@ -82,13 +84,13 @@ export function ModelsPanel() {
         data={rows}
         getRowId={m => `${m.provider}/${m.model}`}
         loading={models.isLoading}
-        error={models.isError ? "Could not load the model catalog" : undefined}
+        error={models.isError ? t("aicfg.catalogError") : undefined}
         onRetry={() => void models.refetch()}
-        emptyMessage="No models match the filters."
+        emptyMessage={t("aicfg.noModels")}
         columns={[
           {
             id: "model",
-            header: "Model",
+            header: t("aicfg.colModel"),
             cell: m => (
               <div>
                 <p className="font-medium">{m.displayName}</p>
@@ -100,17 +102,17 @@ export function ModelsPanel() {
           },
           {
             id: "tier",
-            header: "Tier",
-            cell: m => <StatusBadge label={m.tier} tone={TIER_TONE[m.tier]} />,
+            header: t("aicfg.colTier"),
+            cell: m => <StatusBadge label={t(`aicfg.tier${m.tier}`)} tone={TIER_TONE[m.tier]} />,
           },
           {
             id: "capabilities",
-            header: "Capabilities",
+            header: t("aicfg.colCapabilities"),
             cell: m => (
               <div className="flex flex-wrap gap-1">
                 {m.capabilities.map(c => (
                   <Badge key={c} variant="outline">
-                    {CAPABILITY_LABEL[c]}
+                    {t(`ai.capability.${c}`)}
                   </Badge>
                 ))}
               </div>
@@ -118,18 +120,18 @@ export function ModelsPanel() {
           },
           {
             id: "context",
-            header: "Context",
-            cell: m => `${formatCompact(m.contextWindow)} tok`,
+            header: t("aicfg.colContext"),
+            cell: m => t("aicfg.tokShort", { count: formatCompact(m.contextWindow) }),
           },
           {
             id: "price",
-            header: "Price per 1M tok (in / out)",
+            header: t("aicfg.colPrice"),
             cell: m =>
               `${formatMoney(m.inputPricePerMillion)} / ${formatMoney(m.outputPricePerMillion)}`,
           },
           {
             id: "enabled",
-            header: "Available",
+            header: t("aicfg.colAvailable"),
             cell: m => (
               <Switch
                 checked={m.enabled}
@@ -148,8 +150,7 @@ export function ModelsPanel() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        The catalog is shared by the platform. Prices are listed by the catalog
-        and are not a billing guarantee.
+        {t("aicfg.catalogNote")}
       </p>
     </div>
   );

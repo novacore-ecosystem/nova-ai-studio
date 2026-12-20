@@ -1,3 +1,4 @@
+import { aicfg } from "@/shared/i18n/messages/vi/aicfg";
 import { pages } from "@/shared/i18n/messages/vi/pages";
 import { overview } from "@/shared/i18n/messages/vi/overview";
 import { playground } from "@/shared/i18n/messages/vi/playground";
@@ -20,4 +21,5 @@ export const vi: Messages<typeof en> = {
   playground,
   overview,
   pages,
+  aicfg,
 };

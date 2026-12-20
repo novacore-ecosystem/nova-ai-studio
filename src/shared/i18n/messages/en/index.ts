@@ -1,3 +1,4 @@
+import { aicfg } from "@/shared/i18n/messages/en/aicfg";
 import { pages } from "@/shared/i18n/messages/en/pages";
 import { overview } from "@/shared/i18n/messages/en/overview";
 import { playground } from "@/shared/i18n/messages/en/playground";
@@ -18,4 +19,5 @@ export const en = {
   playground,
   overview,
   pages,
+  aicfg,
 } as const;
