@@ -27,7 +27,7 @@ import { useT } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/error-message";
 import { formatBytes, formatDateTime } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
-import { TagInput } from "@/shared/ui";
+import { DialogBody, SCROLL_DIALOG, TagInput } from "@/shared/ui";
 
 interface DetailsPanelProps {
   file: ResourceFile | null;
@@ -95,9 +95,7 @@ function Body({
           {t("knowledge.details.updated")}
         </dt>
         <dd>
-          {t(
-"knowledge.details.updatedBy",
-{
+          {t("knowledge.details.updatedBy", {
             when: formatDateTime(file.updatedAt),
             who: file.updatedBy,
           })}
@@ -206,12 +204,12 @@ export function DetailsPanel(props: DetailsPanelProps) {
 
   return (
     <Dialog open={!!file} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto p-0">
-        <DialogHeader className="border-b border-border p-4 pr-10">
+      <DialogContent className={`${SCROLL_DIALOG} max-w-2xl`}>
+        <DialogHeader className="shrink-0 border-b border-border p-4 pr-10">
           <DialogTitle className="truncate">{file?.name}</DialogTitle>
           <DialogDescription>{t("knowledge.details.title")}</DialogDescription>
         </DialogHeader>
-        {file ? <Body {...props} file={file} /> : null}
+        <DialogBody>{file ? <Body {...props} file={file} /> : null}</DialogBody>
       </DialogContent>
     </Dialog>
   );

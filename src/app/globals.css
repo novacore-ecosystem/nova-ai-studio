@@ -3,3 +3,26 @@
    file exists solely so Tailwind utility classes written in `src/**` (this app's own
    code) actually get compiled — see tailwind.config.ts for why. */
 @tailwind utilities;
+
+/* Page scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--nc-muted-foreground) / 0.45) transparent;
+}
+
+/* Scrollbars inside popups are slimmer than the page ones */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scrollbar-color: hsl(var(--nc-muted-foreground) / 0.35) transparent;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: hsl(var(--nc-muted-foreground) / 0.35);
+}
