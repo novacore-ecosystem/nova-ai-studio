@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Building2, Settings2 } from "lucide-react";
 import {
@@ -18,15 +19,45 @@ import {
   ResolutionSummary,
 } from "@/features/ai-configuration";
 import { RoutingDetail } from "@/features/model-routing/components/ModelRoutingPage/RoutingDetail";
+import type { RoutingNode } from "@/features/model-routing/components/ModelRoutingPage/useModelRoutingPage";
 import { RoutingRow } from "@/features/model-routing/components/ModelRoutingPage/RoutingRow";
 import { useModelRoutingPage } from "@/features/model-routing/components/ModelRoutingPage/useModelRoutingPage";
 import { ANY_FEATURE } from "@/services/ai/ai.types";
+import { useT } from "@/shared/i18n";
 import { useCan } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";
 
 export function ModelRoutingPage() {
+  const t = useT();
   const page = useModelRoutingPage();
   const canManage = useCan()(Permissions.Config.Manage);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  const groups = useMemo(
+    () => {
+      const result: { app: RoutingNode; features: RoutingNode[] }[] = [];
+      for (const node of page.nodes) {
+        if (node.depth === 0) result.push({ app: node, features: [] });
+        else result.at(-1)?.features.push(node);
+      }
+      return result;
+    },
+    [page.nodes]);
+
+  const selectedApp = page.selected?.application;
+  useEffect(
+    () => {
+      if (selectedApp) setExpanded(current => new Set(current).add(selectedApp));
+    },
+    [selectedApp]);
+
+  const toggle = (application: string) =>
+    setExpanded(current => {
+      const next = new Set(current);
+      if (next.has(application)) next.delete(application);
+      else next.add(application);
+      return next;
+    });
 
   if (page.isLoading) return <LoadingState />;
 
@@ -72,50 +103,71 @@ export function ModelRoutingPage() {
   return (
     <>
       <PageHeader
-        title="Model routing"
-        description="Every feature inherits the tenant default. Override only where a different model is really needed."
+        title={t("routing.title")}
+        description={t("routing.description")}
         status={
-          <Badge variant="secondary">{page.overrideCount} overrides</Badge>
+          <Badge variant="secondary">
+            {t("routing.overrides", { count: page.overrideCount })}
+          </Badge>
         }
         actions={
           <Button asChild variant="outline">
             <Link href="/ai/configuration">
-              <Settings2 className="size-4" /> Providers & models
+              <Settings2 className="size-4" /> {t("routing.providersLink")}
             </Link>
           </Button>
         }
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-        <section className="space-y-2" aria-label="Routing hierarchy">
+        <section className="space-y-2" aria-label={t("routing.hierarchy")}>
           <div className="rounded-lg border border-border bg-card p-3">
             <div className="flex items-center gap-2 pb-2">
               <Building2 className="size-4 text-muted-foreground" />
-              <h3 className="font-semibold">Tenant default</h3>
+              <h3 className="font-semibold">{t("routing.tenantDefault")}</h3>
               <Link
                 href="/ai/configuration"
                 className="ml-auto text-xs text-primary hover:underline"
               >
-                Edit
+                {t("routing.edit")}
               </Link>
             </div>
             <ResolutionSummary resolution={resolveTenantDefault(input)} />
           </div>
           <div className="space-y-1 rounded-lg border border-border bg-card p-2">
-            {page.nodes.map(node => (
-              <RoutingRow
-                key={`${node.target.application}/${node.target.feature}`}
-                node={node}
-                active={
-                  page.selected?.application === node.target.application &&
-                  page.selected.feature === node.target.feature
-                }
-                onSelect={() => page.select(node.target)}
-              />
-            ))}
+            {groups.map(group => {
+              const application = group.app.target.application;
+              const open = expanded.has(application);
+              const isActive = (node: RoutingNode) =>
+                page.selected?.application === node.target.application &&
+                page.selected.feature === node.target.feature;
+              return (
+                <div key={application}>
+                  <RoutingRow
+                    node={group.app}
+                    active={isActive(group.app)}
+                    expandable={group.features.length > 0}
+                    expanded={open}
+                    onToggle={() => toggle(application)}
+                    onSelect={() => page.select(group.app.target)}
+                  />
+                  {open ? (
+                    <div className="ml-4 mt-1 space-y-1 border-l border-border pl-2">
+                      {group.features.map(node => (
+                        <RoutingRow
+                          key={node.target.feature}
+                          node={node}
+                          active={isActive(node)}
+                          onSelect={() => page.select(node.target)}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
           <p className="px-1 text-xs text-muted-foreground">
-            Precedence: function override, application override, tenant default,
-            platform default.
+            {t("routing.precedence")}
           </p>
         </section>
         <section className="rounded-lg border border-border bg-card p-5">
@@ -137,8 +189,8 @@ export function ModelRoutingPage() {
             />
           ) : (
             <EmptyState
-              title="Select an application or feature"
-              description="See which model it uses, where that choice comes from and override it when needed."
+              title={t("routing.selectTitle")}
+              description={t("routing.selectHint")}
             />
           )}
         </section>

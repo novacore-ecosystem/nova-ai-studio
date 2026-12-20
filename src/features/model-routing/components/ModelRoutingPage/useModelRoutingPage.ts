@@ -18,6 +18,7 @@ import {
   useRemoveOverrideMutation,
   useSaveOverrideMutation,
 } from "@/features/model-routing/api/routing.queries";
+import { useT } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 
@@ -41,6 +42,7 @@ const sameTarget = (a: RoutingTarget | null, b: RoutingTarget) =>
   !!a && a.application === b.application && a.feature === b.feature;
 
 export function useModelRoutingPage() {
+  const t = useT();
   const toast = useToast();
   const { input, isLoading, isError, refetch } = useResolutionInput();
   const save = useSaveOverrideMutation();
@@ -107,10 +109,10 @@ export function useModelRoutingPage() {
     try {
       await save.mutateAsync({ ...current.target, selection: draft });
       toast.success(
-        "Override saved",
-        `${current.label} now uses its own model`);
+        t("routing.saved"),
+        t("routing.savedDetail", { name: current.label }));
     } catch (e) {
-      toast.error("Could not save", errorMessage(e));
+      toast.error(t("routing.saveFailed"), errorMessage(e));
     }
   };
 
@@ -123,9 +125,11 @@ export function useModelRoutingPage() {
     try {
       await remove.mutateAsync(current.override.id);
       setDraft(null);
-      toast.success("Override removed", `${current.label} inherits again`);
+      toast.success(
+        t("routing.removed"),
+        t("routing.removedDetail", { name: current.label }));
     } catch (e) {
-      toast.error("Could not remove", errorMessage(e));
+      toast.error(t("routing.removeFailed"), errorMessage(e));
     }
   };
 

@@ -3,8 +3,6 @@
 import { Button, Badge } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import {
-  CAPABILITY_LABEL,
-  LEVEL_LABEL,
   ModelSelector,
   ResolutionSummary,
   type Resolution,
@@ -12,6 +10,7 @@ import {
 import type { RoutingNode } from "@/features/model-routing/components/ModelRoutingPage/useModelRoutingPage";
 import type { ModelSelection } from "@/services/ai/ai.types";
 import type { ResolutionInput } from "@/features/ai-configuration";
+import { useT } from "@/shared/i18n";
 import { formatCompact, formatMoney } from "@/shared/lib/format";
 
 interface RoutingDetailProps {
@@ -46,6 +45,7 @@ export function RoutingDetail({
   canManage,
   preview,
 }: RoutingDetailProps) {
+  const t = useT();
   const shown = draft ? preview : node.resolution;
   const model = shown.model;
 
@@ -56,9 +56,9 @@ export function RoutingDetail({
         <p className="text-sm text-muted-foreground">{node.description}</p>
         {node.profileName ? (
           <p className="mt-1 text-xs text-muted-foreground">
-            Task profile: {node.profileName}
+            {t("routing.taskProfile", { name: node.profileName })}
             {node.resolution.profile
-              ? ` (${node.resolution.profile.tier} tier by default)`
+              ? ` (${t("routing.tierDefault", { tier: node.resolution.profile.tier })})`
               : ""}
           </p>
         ) : null}
@@ -69,26 +69,40 @@ export function RoutingDetail({
       {model ? (
         <dl className="grid grid-cols-2 gap-3 rounded-lg border border-border p-4 text-sm sm:grid-cols-4">
           <div>
-            <dt className="text-xs text-muted-foreground">Tier</dt>
+            <dt className="text-xs text-muted-foreground">
+              {t("routing.tier")}
+            </dt>
             <dd>{model.tier}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Context</dt>
-            <dd>{formatCompact(model.contextWindow)} tok</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">Price / 1M tok</dt>
+            <dt className="text-xs text-muted-foreground">
+              {t("routing.context")}
+            </dt>
             <dd>
-              {formatMoney(model.inputPricePerMillion)} in ·{" "}
-              {formatMoney(model.outputPricePerMillion)} out
+              {formatCompact(model.contextWindow)} {t("routing.tokens")}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Capabilities</dt>
+            <dt className="text-xs text-muted-foreground">
+              {t("routing.price")}
+            </dt>
+            <dd>
+              {t(
+"routing.priceValue",
+{
+                input: formatMoney(model.inputPricePerMillion),
+                output: formatMoney(model.outputPricePerMillion),
+              })}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">
+              {t("routing.capabilities")}
+            </dt>
             <dd className="flex flex-wrap gap-1">
               {model.capabilities.map(c => (
                 <Badge key={c} variant="outline">
-                  {CAPABILITY_LABEL[c]}
+                  {t(`ai.capability.${c}`)}
                 </Badge>
               ))}
             </dd>
@@ -100,9 +114,11 @@ export function RoutingDetail({
         <section className="space-y-4 rounded-lg border border-primary/40 p-4">
           <header className="flex items-center justify-between">
             <h4 className="font-medium">
-              {node.override ? "Override" : "New override"}
+              {node.override ? t("routing.override") : t("routing.newOverride")}
             </h4>
-            {node.override ? <Badge variant="info">Explicit</Badge> : null}
+            {node.override ? (
+              <Badge variant="info">{t("routing.explicit")}</Badge>
+            ) : null}
           </header>
           <ModelSelector
             idPrefix={`routing-${node.target.application}-${node.target.feature}`}
@@ -115,10 +131,12 @@ export function RoutingDetail({
           {canManage ? (
             <div className="flex flex-wrap items-center gap-2">
               <Button onClick={onSave} loading={saving} disabled={!dirty}>
-                Save override
+                {t("routing.saveOverride")}
               </Button>
               <Button variant="outline" onClick={onRevert} loading={removing}>
-                {node.override ? "Remove override, inherit again" : "Cancel"}
+                {node.override
+                  ? t("routing.removeOverride")
+                  : t("common.cancel")}
               </Button>
             </div>
           ) : null}
@@ -126,16 +144,18 @@ export function RoutingDetail({
       ) : (
         <section className="space-y-3 rounded-lg border border-dashed border-border p-4">
           <p className="text-sm">
-            Inherits from{" "}
-            <span className="font-medium">
-              {LEVEL_LABEL[inheritedFrom.level].toLowerCase()}
-            </span>
-            {inheritedFrom.model ? ` (${inheritedFrom.model.displayName})` : ""}
-            . Nothing to configure unless this needs a different model.
+            {t(
+"routing.inheritsFrom",
+{
+              source: t(`ai.level.${inheritedFrom.level}`).toLowerCase(),
+              model: inheritedFrom.model
+                ? ` (${inheritedFrom.model.displayName})`
+                : "",
+            })}
           </p>
           {canManage ? (
             <Button variant="outline" onClick={onStartOverride}>
-              Override here
+              {t("routing.overrideHere")}
             </Button>
           ) : null}
         </section>
