@@ -106,7 +106,8 @@ export const knowledge: Messages<typeof en> = {
     moving: "Đang chuyển...",
     moveHere: "Chuyển vào đây",
     deleteTitle: "Xóa {{items}}?",
-    deleteDescription: "{{names}}{{more}}. Thư mục sẽ bị xóa cùng toàn bộ nội dung bên trong.",
+    deleteDescription:
+      "{{names}}{{more}}. Thư mục sẽ bị xóa cùng toàn bộ nội dung bên trong.",
     andMore: " và {{count}} mục khác",
     inUse: "Đang được sử dụng",
     usedContexts: "Ngữ cảnh: ",
@@ -120,7 +121,8 @@ export const knowledge: Messages<typeof en> = {
     uploadingTo: "Đang tải lên {{path}}",
     dropHere: "Kéo thả tệp vào đây hoặc",
     chooseFiles: "Chọn tệp",
-    demoRules: "Quy tắc demo: tên chứa \"fail\" bị quét từ chối, \"flaky\" lỗi một lần, tệp trên 25 MB là quá lớn",
+    demoRules:
+      'Quy tắc demo: tên chứa "fail" bị quét từ chối, "flaky" lỗi một lần, tệp trên 25 MB là quá lớn',
     noFilesYet: "Chưa có tệp",
     retry: "Thử lại {{name}}",
     uploading: "Đang tải lên...",
@@ -141,6 +143,6 @@ export const knowledge: Messages<typeof en> = {
     discardTitle: "Bỏ thay đổi?",
     discardDescription: "Các chỉnh sửa của bạn với {{name}} chưa được lưu.",
     keepEditing: "Tiếp tục chỉnh sửa",
-    discard: "Bỏ"
+    discard: "Bỏ",
   },
 };

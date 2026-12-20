@@ -70,7 +70,8 @@ export function ContextStudioPage() {
       void createNew();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [params, canManage]);
+    [params, canManage],
+  );
 
   const visible = configurations.filter(c => showArchived || !c.archived);
 
@@ -148,7 +149,9 @@ export function ContextStudioPage() {
               ))}
             </ul>
             {visible.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("contexts.noContexts")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("contexts.noContexts")}
+              </p>
             ) : null}
             <p className="text-xs text-muted-foreground">
               {t("contexts.renameHint")}

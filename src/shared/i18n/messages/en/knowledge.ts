@@ -103,7 +103,8 @@ export const knowledge = {
     moving: "Moving...",
     moveHere: "Move here",
     deleteTitle: "Delete {{items}}?",
-    deleteDescription: "{{names}}{{more}}. Folders are deleted with everything inside.",
+    deleteDescription:
+      "{{names}}{{more}}. Folders are deleted with everything inside.",
     andMore: " and {{count}} more",
     inUse: "Still in use",
     usedContexts: "Contexts: ",
@@ -117,7 +118,8 @@ export const knowledge = {
     uploadingTo: "Uploading to {{path}}",
     dropHere: "Drop files here or",
     chooseFiles: "Choose files",
-    demoRules: "Demo rules: names containing \"fail\" are rejected by the scan, \"flaky\" fails once, files over 25 MB are too large",
+    demoRules:
+      'Demo rules: names containing "fail" are rejected by the scan, "flaky" fails once, files over 25 MB are too large',
     noFilesYet: "No files yet",
     retry: "Retry {{name}}",
     uploading: "Uploading...",
@@ -138,6 +140,6 @@ export const knowledge = {
     discardTitle: "Discard changes?",
     discardDescription: "Your edits to {{name}} have not been saved.",
     keepEditing: "Keep editing",
-    discard: "Discard"
+    discard: "Discard",
   },
 } as const;

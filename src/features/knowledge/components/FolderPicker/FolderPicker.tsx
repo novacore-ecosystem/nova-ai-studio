@@ -28,10 +28,7 @@ function flatten(folders: FolderNode[], blocked: Set<string>): Row[] {
     children.set(f.parentId, list);
   }
   const rows: Row[] = [];
-  const walk = (
-    parent: string | null,
-    depth: number,
-    disabled: boolean) => {
+  const walk = (parent: string | null, depth: number, disabled: boolean) => {
     const list = (children.get(parent) ?? []).sort((a, b) =>
       a.name.localeCompare(b.name),
     );
@@ -55,7 +52,8 @@ export function FolderPicker({
   const t = useT();
   const rows = useMemo(
     () => flatten(folders, new Set(disabledIds)),
-    [folders, disabledIds]);
+    [folders, disabledIds],
+  );
 
   return (
     <div
@@ -99,9 +97,11 @@ export function FolderPicker({
 export function folderPathLabel(
   folders: FolderNode[],
   id: string | null,
-  t: Translator): string {
+  t: Translator,
+): string {
   if (!id) return t("knowledge.dialogs.topLevel");
 
-  return folders.find(f => f.id === id)?.path
-    ?? t("knowledge.dialogs.unknownFolder");
+  return (
+    folders.find(f => f.id === id)?.path ?? t("knowledge.dialogs.unknownFolder")
+  );
 }

@@ -1,3 +1,5 @@
+import { overview } from "@/shared/i18n/messages/vi/overview";
+import { playground } from "@/shared/i18n/messages/vi/playground";
 import { contexts } from "@/shared/i18n/messages/vi/contexts";
 import type { en } from "@/shared/i18n/messages/en";
 import { ai } from "@/shared/i18n/messages/vi/ai";
@@ -14,4 +16,6 @@ export const vi: Messages<typeof en> = {
   routing,
   knowledge,
   contexts,
+  playground,
+  overview,
 };

@@ -71,11 +71,13 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
       setVersion(existing?.lastVersion ? bump(existing.lastVersion) : "1.0.0");
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [draft]);
+    [draft],
+  );
 
   const chosen = useMemo(
     () => files.filter(f => fileIds.includes(f.id)),
-    [files, fileIds]);
+    [files, fileIds],
+  );
   const visible = files.filter(
     f => !filter || f.name.toLowerCase().includes(filter.toLowerCase()),
   );

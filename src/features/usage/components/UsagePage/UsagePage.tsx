@@ -40,7 +40,8 @@ export function UsagePage() {
         requests: report.days.reduce((s, d) => s + d.requests, 0),
         tokens: report.days.reduce(
           (s, d) => s + d.inputTokens + d.outputTokens,
-          0),
+          0,
+        ),
         cost: report.days.reduce((s, d) => s + d.cost, 0),
       }
     : null;

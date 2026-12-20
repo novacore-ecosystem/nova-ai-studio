@@ -1,0 +1,28 @@
+export const playground = {
+  runFailed: "Run failed",
+  title: "Playground",
+  description:
+    "Try a model with one of your contexts. Responses are simulated: no provider is called.",
+  simulated: "Simulated responses",
+  request: "Request",
+  model: "Model",
+  chooseModel: "Choose a model",
+  context: "Context",
+  noContext: "No context",
+  system: "System instructions",
+  systemPlaceholder: "Optional, added after the context instructions",
+  message: "Message",
+  running: "Running...",
+  run: "Run (Ctrl+Enter)",
+  response: "Response",
+  input: "Input",
+  output: "Output",
+  estCost: "Est. cost",
+  runHint: "Run a request to see the simulated response.",
+  contextPreview: "Context preview",
+  chooseContext: "Choose a context to see what the model would receive.",
+  window: "{{size}} context window",
+  noKey:
+    "{{name}} has no saved key. A real run would use the platform key when available.",
+  latency: "Simulated in {{ms}} ms. Numbers are placeholders.",
+} as const;

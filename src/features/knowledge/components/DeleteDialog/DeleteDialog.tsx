@@ -45,11 +45,13 @@ export function DeleteDialog({
       remove.reset();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [entries]);
+    [entries],
+  );
 
-  const itemsLabel = (count: number) => count === 1
-    ? t("knowledge.dialogs.itemOne")
-    : t("knowledge.dialogs.itemMany", { count });
+  const itemsLabel = (count: number) =>
+    count === 1
+      ? t("knowledge.dialogs.itemOne")
+      : t("knowledge.dialogs.itemMany", { count });
 
   const run = async (force: boolean) => {
     if (!entries) return;
@@ -106,9 +108,10 @@ export function DeleteDialog({
           <DialogDescription>
             {t("knowledge.dialogs.deleteDescription", {
               names,
-              more: extra > 0
-                ? t("knowledge.dialogs.andMore", { count: extra })
-                : "",
+              more:
+                extra > 0
+                  ? t("knowledge.dialogs.andMore", { count: extra })
+                  : "",
             })}
           </DialogDescription>
         </DialogHeader>
@@ -120,12 +123,14 @@ export function DeleteDialog({
             </p>
             {configurations.length ? (
               <p>
-                {t("knowledge.dialogs.usedContexts")}<b>{configurations.join(", ")}</b>
+                {t("knowledge.dialogs.usedContexts")}
+                <b>{configurations.join(", ")}</b>
               </p>
             ) : null}
             {packages.length ? (
               <p>
-                {t("knowledge.dialogs.usedPackages")}<b>{packages.join(", ")}</b>
+                {t("knowledge.dialogs.usedPackages")}
+                <b>{packages.join(", ")}</b>
                 {t("knowledge.dialogs.packagesNote")}
               </p>
             ) : null}

@@ -69,11 +69,13 @@ export function ProvidersPanel() {
       if (result.credential.verification === "SimulatedOk")
         toast.success(
           "Check passed",
-          "Simulated: no request reached the provider");
+          "Simulated: no request reached the provider",
+        );
       else
         toast.error(
           "Check failed",
-          "Simulated result for the demo key ending 0000");
+          "Simulated result for the demo key ending 0000",
+        );
     } catch (e) {
       toast.error("Could not run the check", errorMessage(e));
     }

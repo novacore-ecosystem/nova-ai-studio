@@ -171,7 +171,8 @@ export function MyPackagesPage() {
                         }),
                       withdrawn
                         ? "Package listed again"
-                        : "Package unpublished")
+                        : "Package unpublished",
+                    )
                   }
                 >
                   {withdrawn ? (

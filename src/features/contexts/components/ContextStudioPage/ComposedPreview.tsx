@@ -16,12 +16,10 @@ interface ComposedPreviewProps {
 /** Preview recomputes after the draft stops changing for a moment */
 function useDebounced<T>(value: T, ms: number): T {
   const [debounced, setDebounced] = useState(value);
-  useEffect(
-    () => {
-      const handle = setTimeout(() => setDebounced(value), ms);
-      return () => clearTimeout(handle);
-    },
-    [value, ms]);
+  useEffect(() => {
+    const handle = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(handle);
+  }, [value, ms]);
   return debounced;
 }
 
@@ -83,7 +81,9 @@ export function ComposedPreview({ input }: ComposedPreviewProps) {
             <span className="w-16 text-right text-xs text-muted-foreground">
               {formatTokens(segment.tokens)}
             </span>
-            {segment.included ? null : <Badge variant="secondary">{t("contexts.cut")}</Badge>}
+            {segment.included ? null : (
+              <Badge variant="secondary">{t("contexts.cut")}</Badge>
+            )}
           </li>
         ))}
       </ul>

@@ -46,7 +46,8 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
       await save.mutateAsync({ provider: provider.key, secret, baseUrl });
       toast.success(
         `${provider.name} key saved`,
-        "Run a check to confirm it works");
+        "Run a check to confirm it works",
+      );
       close();
     } catch {
       // shown inline below

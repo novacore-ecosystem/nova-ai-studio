@@ -33,11 +33,9 @@ export function DefaultsPanel() {
   const save = useSaveDefaultsMutation();
   const [draft, setDraft] = useState<DefaultConfiguration | null>(null);
 
-  useEffect(
-    () => {
-      if (input && !draft) setDraft(structuredClone(input.defaults));
-    },
-    [input, draft]);
+  useEffect(() => {
+    if (input && !draft) setDraft(structuredClone(input.defaults));
+  }, [input, draft]);
 
   if (isLoading || (!draft && !isError)) return <LoadingState />;
 

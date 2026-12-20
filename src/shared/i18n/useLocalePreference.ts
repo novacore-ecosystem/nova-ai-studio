@@ -10,19 +10,15 @@ const SUPPORTED: Locale[] = ["en", "vi", "zh-CN"];
 export function useLocalePreference() {
   const [locale, setLocaleState] = useState<Locale>("en");
 
-  useEffect(
-    () => {
-      const stored = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
-      if (stored && SUPPORTED.includes(stored)) setLocaleState(stored);
-    },
-    []);
+  useEffect(() => {
+    const stored = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
+    if (stored && SUPPORTED.includes(stored)) setLocaleState(stored);
+  }, []);
 
-  const setLocale = useCallback(
-    (next: Locale) => {
-      setLocaleState(next);
-      window.localStorage.setItem(STORAGE_KEY, next);
-    },
-    []);
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    window.localStorage.setItem(STORAGE_KEY, next);
+  }, []);
 
   return { locale, setLocale };
 }

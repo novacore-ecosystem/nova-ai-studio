@@ -53,14 +53,12 @@ export function ContextEditor({
   );
 
   // Draft restarts whenever another context or a newer saved version is shown
-  useEffect(
-    () => {
-      setDescription(configuration.description);
-      setInstructions(configuration.instructions);
-      setSelectors(configuration.selectors);
-      setBudget(configuration.maxTokens ? String(configuration.maxTokens) : "");
-    },
-    [configuration]);
+  useEffect(() => {
+    setDescription(configuration.description);
+    setInstructions(configuration.instructions);
+    setSelectors(configuration.selectors);
+    setBudget(configuration.maxTokens ? String(configuration.maxTokens) : "");
+  }, [configuration]);
 
   const maxTokens = budget.trim() ? Number(budget) : null;
   const budgetInvalid =
@@ -72,7 +70,8 @@ export function ContextEditor({
       instructions !== configuration.instructions ||
       maxTokens !== configuration.maxTokens ||
       JSON.stringify(selectors) !== JSON.stringify(configuration.selectors),
-    [description, instructions, maxTokens, selectors, configuration]);
+    [description, instructions, maxTokens, selectors, configuration],
+  );
 
   const draft = useMemo(
     () => ({
@@ -80,7 +79,8 @@ export function ContextEditor({
       selectors,
       maxTokens: budgetInvalid ? null : maxTokens,
     }),
-    [instructions, selectors, maxTokens, budgetInvalid]);
+    [instructions, selectors, maxTokens, budgetInvalid],
+  );
 
   const run = async (action: () => Promise<unknown>, done: string) => {
     try {
@@ -104,7 +104,8 @@ export function ContextEditor({
             maxTokens: draft.maxTokens,
           },
         }),
-      t("contexts.savedVersion"));
+      t("contexts.savedVersion"),
+    );
 
   return (
     <div className="space-y-4">
@@ -115,7 +116,9 @@ export function ContextEditor({
           <Badge variant="secondary">{t("contexts.archivedBadge")}</Badge>
         ) : null}
         {configuration.sourcePackage ? (
-          <Badge variant="secondary">{t("contexts.from", { name: configuration.sourcePackage })}</Badge>
+          <Badge variant="secondary">
+            {t("contexts.from", { name: configuration.sourcePackage })}
+          </Badge>
         ) : null}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" asChild>
@@ -152,7 +155,8 @@ export function ContextEditor({
                   }),
                 configuration.archived
                   ? t("contexts.restored")
-                  : t("contexts.archived"))
+                  : t("contexts.archived"),
+              )
             }
           >
             {configuration.archived ? (
@@ -170,10 +174,14 @@ export function ContextEditor({
 
       <Tabs defaultValue="instructions">
         <TabsList>
-          <TabsTrigger value="instructions">{t("contexts.tabInstructions")}</TabsTrigger>
+          <TabsTrigger value="instructions">
+            {t("contexts.tabInstructions")}
+          </TabsTrigger>
           <TabsTrigger value="sources">{t("contexts.tabSources")}</TabsTrigger>
           <TabsTrigger value="preview">{t("contexts.tabPreview")}</TabsTrigger>
-          <TabsTrigger value="assignments">{t("contexts.tabAssignments")}</TabsTrigger>
+          <TabsTrigger value="assignments">
+            {t("contexts.tabAssignments")}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="instructions" className="space-y-3">
@@ -259,7 +267,9 @@ export function ContextEditor({
             </Button>
           ) : null}
           {dirty ? (
-            <span className="text-xs text-warning">{t("contexts.unsaved")}</span>
+            <span className="text-xs text-warning">
+              {t("contexts.unsaved")}
+            </span>
           ) : null}
         </div>
       ) : configuration.archived ? (

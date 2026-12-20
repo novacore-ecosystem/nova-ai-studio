@@ -102,7 +102,8 @@ export function AssignmentsPanel({
                     }),
                   isActive
                     ? t("contexts.switchedOn")
-                    : t("contexts.switchedOff"))
+                    : t("contexts.switchedOff"),
+                )
               }
             />
             <Button
@@ -162,7 +163,8 @@ export function AssignmentsPanel({
                       maxTokens: null,
                       isActive: false,
                     }),
-                  t("contexts.assignedOff"))
+                  t("contexts.assignedOff"),
+                )
               }
             >
               <Plus className="size-4" /> {t("contexts.assign")}

@@ -46,21 +46,19 @@ export function useResolutionInput() {
   const providers = useProvidersQuery();
   const models = useModelsQuery();
 
-  const input = useMemo<ResolutionInput | null>(
-    () => {
-      if (!routing.data || !defaults.data || !providers.data || !models.data)
-        return null;
+  const input = useMemo<ResolutionInput | null>(() => {
+    if (!routing.data || !defaults.data || !providers.data || !models.data)
+      return null;
 
-      return {
-        defaults: defaults.data,
-        overrides: routing.data.overrides,
-        providers: providers.data,
-        models: models.data,
-        profiles: routing.data.profiles,
-        applications: routing.data.applications,
-      };
-    },
-    [routing.data, defaults.data, providers.data, models.data]);
+    return {
+      defaults: defaults.data,
+      overrides: routing.data.overrides,
+      providers: providers.data,
+      models: models.data,
+      profiles: routing.data.profiles,
+      applications: routing.data.applications,
+    };
+  }, [routing.data, defaults.data, providers.data, models.data]);
 
   return {
     input,
@@ -140,7 +138,8 @@ export function useModelEnabledMutation() {
       getServices().aiConfiguration.setModelEnabled(
         v.provider,
         v.model,
-        v.enabled),
+        v.enabled,
+      ),
     onSuccess: invalidate,
   });
 }

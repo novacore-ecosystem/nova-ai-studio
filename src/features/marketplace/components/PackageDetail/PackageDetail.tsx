@@ -176,7 +176,8 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
                     packageId: pkg.id,
                     version,
                   }),
-                `Imported v${version} into /Imported`)
+                `Imported v${version} into /Imported`,
+              )
             }
           >
             <Download className="size-4" />
@@ -211,7 +212,8 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
                       version,
                       message,
                     }),
-                  "Access requested")
+                  "Access requested",
+                )
               }
             >
               <Send className="size-4" /> Request access

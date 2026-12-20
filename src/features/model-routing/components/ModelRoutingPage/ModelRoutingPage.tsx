@@ -33,23 +33,19 @@ export function ModelRoutingPage() {
   const canManage = useCan()(Permissions.Config.Manage);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
-  const groups = useMemo(
-    () => {
-      const result: { app: RoutingNode; features: RoutingNode[] }[] = [];
-      for (const node of page.nodes) {
-        if (node.depth === 0) result.push({ app: node, features: [] });
-        else result.at(-1)?.features.push(node);
-      }
-      return result;
-    },
-    [page.nodes]);
+  const groups = useMemo(() => {
+    const result: { app: RoutingNode; features: RoutingNode[] }[] = [];
+    for (const node of page.nodes) {
+      if (node.depth === 0) result.push({ app: node, features: [] });
+      else result.at(-1)?.features.push(node);
+    }
+    return result;
+  }, [page.nodes]);
 
   const selectedApp = page.selected?.application;
-  useEffect(
-    () => {
-      if (selectedApp) setExpanded(current => new Set(current).add(selectedApp));
-    },
-    [selectedApp]);
+  useEffect(() => {
+    if (selectedApp) setExpanded(current => new Set(current).add(selectedApp));
+  }, [selectedApp]);
 
   const toggle = (application: string) =>
     setExpanded(current => {
@@ -97,7 +93,8 @@ export function ModelRoutingPage() {
       : resolveFeature(
           next,
           current!.target.application,
-          current!.target.feature);
+          current!.target.feature,
+        );
   };
 
   return (

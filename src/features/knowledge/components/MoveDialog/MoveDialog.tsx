@@ -20,7 +20,6 @@ import {
 import type { FolderNode } from "@/services/storage/storage.types";
 import { useT } from "@/shared/i18n";
 
-
 interface MoveDialogProps {
   entries: Entry[] | null;
   folders: FolderNode[];
@@ -28,7 +27,8 @@ interface MoveDialogProps {
   onClose: () => void;
   onMove: (
     items: { fileIds: string[]; folderIds: string[] },
-    target: string | null) => Promise<void>;
+    target: string | null,
+  ) => Promise<void>;
 }
 
 export function MoveDialog({
@@ -40,17 +40,16 @@ export function MoveDialog({
 }: MoveDialogProps) {
   const t = useT();
   const count = entries?.length ?? 0;
-  const items = count === 1
-    ? t("knowledge.dialogs.itemOne")
-    : t("knowledge.dialogs.itemMany", { count });
+  const items =
+    count === 1
+      ? t("knowledge.dialogs.itemOne")
+      : t("knowledge.dialogs.itemMany", { count });
   const [target, setTarget] = useState<string | null>(currentFolderId);
   const [busy, setBusy] = useState(false);
 
-  useEffect(
-    () => {
-      if (entries) setTarget(currentFolderId);
-    },
-    [entries, currentFolderId]);
+  useEffect(() => {
+    if (entries) setTarget(currentFolderId);
+  }, [entries, currentFolderId]);
 
   const moved = entries ? splitKeys(entries.map(entryKey)) : null;
   const blocked =
@@ -71,9 +70,7 @@ export function MoveDialog({
         <DialogHeader>
           <DialogTitle>{t("knowledge.dialogs.moveTitle")}</DialogTitle>
           <DialogDescription>
-            {entries
-              ? t("knowledge.dialogs.moveDescription", { items })
-              : ""}
+            {entries ? t("knowledge.dialogs.moveDescription", { items }) : ""}
           </DialogDescription>
         </DialogHeader>
         <div className="max-h-72 overflow-y-auto rounded-md border border-border p-1">

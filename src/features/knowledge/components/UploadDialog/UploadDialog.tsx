@@ -91,7 +91,8 @@ export function UploadDialog({
       if (initialFiles.length) addFiles(initialFiles);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [open]);
+    [open],
+  );
 
   const send = async (item: QueueItem) => {
     patch(item.id, { status: "uploading", percent: 0, error: "" });
@@ -187,7 +188,9 @@ export function UploadDialog({
           </div>
           <ul className="max-h-44 space-y-1 overflow-y-auto text-sm">
             {queue.length === 0 ? (
-              <li className="p-2 text-muted-foreground">{t("knowledge.dialogs.noFilesYet")}</li>
+              <li className="p-2 text-muted-foreground">
+                {t("knowledge.dialogs.noFilesYet")}
+              </li>
             ) : null}
             {queue.map(item => (
               <li key={item.id} className="rounded-md border border-border p-2">

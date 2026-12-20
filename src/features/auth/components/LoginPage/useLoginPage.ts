@@ -10,11 +10,9 @@ import { errorMessage } from "@/shared/lib/error-message";
 
 export function useLoginPage() {
   const router = useRouter();
-  const form = useAppForm(
-    loginSchema,
-    {
-      defaultValues: { username: "", password: "" },
-    });
+  const form = useAppForm(loginSchema, {
+    defaultValues: { username: "", password: "" },
+  });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 

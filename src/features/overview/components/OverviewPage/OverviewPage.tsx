@@ -26,7 +26,6 @@ import {
 
 import { useActivityQuery } from "@/features/activity";
 import {
-  LEVEL_LABEL,
   resolveFeature,
   resolveTenantDefault,
   useResolutionInput,
@@ -40,15 +39,17 @@ import { useUsageReportQuery } from "@/features/usage/api/usage.queries";
 import { useSessionUser } from "@/shared/auth";
 import { formatCompact } from "@/shared/lib/format";
 import { SampleDataBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 const QUICK_ACTIONS = [
-  { href: "/knowledge?upload=1", label: "Upload files", icon: Upload },
-  { href: "/contexts?new=1", label: "New context", icon: Layers },
-  { href: "/marketplace", label: "Browse marketplace", icon: Store },
-  { href: "/playground", label: "Open playground", icon: TestTube2 },
+  { href: "/knowledge?upload=1", label: "overview.qaUpload", icon: Upload },
+  { href: "/contexts?new=1", label: "overview.qaNewContext", icon: Layers },
+  { href: "/marketplace", label: "overview.qaMarketplace", icon: Store },
+  { href: "/playground", label: "overview.qaPlayground", icon: TestTube2 },
 ];
 
 export function OverviewPage() {
+  const t = useT();
   const user = useSessionUser();
   const { input } = useResolutionInput();
   const files = useOverviewFiles();
@@ -75,15 +76,15 @@ export function OverviewPage() {
   return (
     <>
       <PageHeader
-        title={`Welcome back, ${user.name.split(" ")[0]}`}
-        description={`AI workspace of ${user.tenant.name}`}
+        title={t("overview.welcome", { name: user.name.split(" ")[0] })}
+        description={t("overview.workspace", { tenant: user.tenant.name })}
         actions={
           <>
             {QUICK_ACTIONS.slice(0, 2).map(action => (
               <Button key={action.href} asChild variant="outline">
                 <Link href={action.href}>
                   <action.icon className="size-4" />
-                  {action.label}
+                  {t(action.label)}
                 </Link>
               </Button>
             ))}
@@ -93,7 +94,7 @@ export function OverviewPage() {
 
       <StatCardRow>
         <StatCard
-          label="Default model"
+          label={t("overview.defaultModel")}
           value={tenant?.model?.displayName ?? "-"}
           icon={<Brain />}
           tone={
@@ -103,20 +104,27 @@ export function OverviewPage() {
           }
         />
         <StatCard
-          label="Connected providers"
-          value={`${connected} of ${providers.length}`}
+          label={t("overview.connected")}
+          value={t("overview.connectedOf", {
+            count: connected,
+            total: providers.length,
+          })}
           icon={<PlugZap />}
           tone="info"
         />
         <StatCard
-          label="Knowledge resources"
+          label={t("overview.resources")}
           value={files.data?.length ?? "-"}
           icon={<FileText />}
           tone="success"
         />
         <StatCard
-          label="Context configurations"
-          value={configurations.data ? `${activeContexts.length} active` : "-"}
+          label={t("overview.configurations")}
+          value={
+            configurations.data
+              ? t("overview.activeCount", { count: activeContexts.length })
+              : "-"
+          }
           icon={<Layers />}
           tone="warning"
         />
@@ -124,13 +132,13 @@ export function OverviewPage() {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <PageSection
-          title="Application context usage"
-          description="Which model and context each feature uses right now"
+          title={t("overview.usageTitle")}
+          description={t("overview.usageDescription")}
           className="xl:col-span-2"
           actions={
             <Button asChild variant="ghost" size="sm">
               <Link href="/ai/routing">
-                Routing <ArrowRight className="size-4" />
+                {t("overview.routing")} <ArrowRight className="size-4" />
               </Link>
             </Button>
           }
@@ -142,9 +150,15 @@ export function OverviewPage() {
               <table className="w-full text-sm">
                 <thead className="border-b border-border text-left text-xs text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-2 font-medium">Feature</th>
-                    <th className="px-4 py-2 font-medium">Model</th>
-                    <th className="px-4 py-2 font-medium">Context</th>
+                    <th className="px-4 py-2 font-medium">
+                      {t("overview.feature")}
+                    </th>
+                    <th className="px-4 py-2 font-medium">
+                      {t("overview.model")}
+                    </th>
+                    <th className="px-4 py-2 font-medium">
+                      {t("overview.context")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -153,7 +167,8 @@ export function OverviewPage() {
                       const resolution = resolveFeature(
                         input,
                         app.key,
-                        feature.key);
+                        feature.key,
+                      );
                       const assignment = assignments.data?.find(
                         a =>
                           a.application === app.key &&
@@ -171,9 +186,12 @@ export function OverviewPage() {
                             </p>
                           </td>
                           <td className="px-4 py-2.5">
-                            <p>{resolution.model?.displayName ?? "None"}</p>
+                            <p>
+                              {resolution.model?.displayName ??
+                                t("overview.none")}
+                            </p>
                             <p className="text-xs text-muted-foreground">
-                              {LEVEL_LABEL[resolution.level]}
+                              {t(`ai.level.${resolution.level}`)}
                             </p>
                           </td>
                           <td className="px-4 py-2.5">
@@ -187,7 +205,9 @@ export function OverviewPage() {
                                 </Link>
                                 <StatusBadge
                                   label={
-                                    assignment?.isActive ? "Active" : "Inactive"
+                                    assignment?.isActive
+                                      ? t("overview.active")
+                                      : t("overview.inactive")
                                   }
                                   tone={
                                     assignment?.isActive ? "success" : "neutral"
@@ -196,7 +216,7 @@ export function OverviewPage() {
                               </span>
                             ) : (
                               <span className="text-muted-foreground">
-                                No context
+                                {t("overview.noContext")}
                               </span>
                             )}
                           </td>
@@ -210,7 +230,10 @@ export function OverviewPage() {
           </ContentPanel>
         </PageSection>
 
-        <PageSection title="Quick actions" description="Common starting points">
+        <PageSection
+          title={t("overview.quickActions")}
+          description={t("overview.quickDescription")}
+        >
           <div className="grid gap-2">
             {QUICK_ACTIONS.map(action => (
               <Link
@@ -219,14 +242,14 @@ export function OverviewPage() {
                 className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm transition-colors hover:bg-accent"
               >
                 <action.icon className="size-4 text-primary" />
-                <span className="font-medium">{action.label}</span>
+                <span className="font-medium">{t(action.label)}</span>
                 <ArrowRight className="ml-auto size-4 text-muted-foreground" />
               </Link>
             ))}
           </div>
           <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm">
             <span className="text-muted-foreground">
-              Requests, last 30 days
+              {t("overview.requests30d")}
             </span>
             <span className="flex items-center gap-2 font-medium">
               {requests30d ? formatCompact(requests30d) : "-"}
@@ -236,11 +259,11 @@ export function OverviewPage() {
         </PageSection>
 
         <PageSection
-          title="Recently modified resources"
+          title={t("overview.recent")}
           actions={
             <Button asChild variant="ghost" size="sm">
               <Link href="/knowledge">
-                Knowledge Hub <ArrowRight className="size-4" />
+                {t("overview.knowledgeHub")} <ArrowRight className="size-4" />
               </Link>
             </Button>
           }
@@ -263,7 +286,7 @@ export function OverviewPage() {
                     {file.name}
                   </span>
                   <Badge variant="outline">
-                    {file.category || "unclassified"}
+                    {file.category || t("overview.unclassified")}
                   </Badge>
                   <span className="w-24 shrink-0 text-right text-xs text-muted-foreground">
                     <RelativeTime date={file.updatedAt} />
@@ -275,11 +298,11 @@ export function OverviewPage() {
         </PageSection>
 
         <PageSection
-          title="Marketplace activity"
+          title={t("overview.marketplaceActivity")}
           actions={
             <Button asChild variant="ghost" size="sm">
               <Link href="/marketplace/requests">
-                Requests <ArrowRight className="size-4" />
+                {t("overview.requests")} <ArrowRight className="size-4" />
               </Link>
             </Button>
           }
@@ -288,7 +311,7 @@ export function OverviewPage() {
             <ul className="divide-y divide-border">
               {marketplaceEvents.length === 0 ? (
                 <li className="px-4 py-6 text-center text-sm text-muted-foreground">
-                  No marketplace activity yet
+                  {t("overview.noMarketplace")}
                 </li>
               ) : null}
               {marketplaceEvents.map(event => (

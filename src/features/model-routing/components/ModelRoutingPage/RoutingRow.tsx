@@ -42,9 +42,7 @@ export function RoutingRow({
         <button
           type="button"
           aria-expanded={expanded}
-          aria-label={t(
-expanded ? "routing.collapse" : "routing.expand",
-{
+          aria-label={t(expanded ? "routing.collapse" : "routing.expand", {
             name: node.label,
           })}
           onClick={onToggle}

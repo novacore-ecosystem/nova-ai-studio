@@ -22,10 +22,12 @@ import { errorMessage } from "@/shared/lib/error-message";
 import { formatMoney, formatTokens } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
 import { SampleDataBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 const NO_CONTEXT = "__none";
 
 export function PlaygroundPage() {
+  const t = useT();
   const toast = useToast();
   const params = useSearchParams();
   const models = (useModelsQuery().data ?? []).filter(m => m.enabled);
@@ -42,12 +44,10 @@ export function PlaygroundPage() {
   const [input, setInput] = useState("");
   const [result, setResult] = useState<PlaygroundResult | null>(null);
 
-  useEffect(
-    () => {
-      if (!modelKey && models[0])
-        setModelKey(`${models[0].provider}/${models[0].model}`);
-    },
-    [models, modelKey]);
+  useEffect(() => {
+    if (!modelKey && models[0])
+      setModelKey(`${models[0].provider}/${models[0].model}`);
+  }, [models, modelKey]);
 
   const model = models.find(m => `${m.provider}/${m.model}` === modelKey);
   const provider = providers.find(p => p.key === model?.provider);
@@ -63,7 +63,8 @@ export function PlaygroundPage() {
         input,
       }),
     onSuccess: setResult,
-    onError: error => toast.error("Run failed", errorMessage(error)),
+    onError: error =>
+      toast.error(t("playground.runFailed"), errorMessage(error)),
   });
 
   const draft = useMemo(
@@ -75,24 +76,25 @@ export function PlaygroundPage() {
             maxTokens: config.maxTokens,
           }
         : null,
-    [config]);
+    [config],
+  );
 
   return (
     <>
       <PageHeader
-        title="Playground"
-        description="Try a model with one of your contexts. Responses are simulated: no provider is called."
-        status={<SampleDataBadge label="Simulated responses" />}
+        title={t("playground.title")}
+        description={t("playground.description")}
+        status={<SampleDataBadge label={t("playground.simulated")} />}
       />
       <div className="grid gap-4 lg:grid-cols-2">
         <ContentPanel className="space-y-3">
-          <h2 className="font-semibold">Request</h2>
+          <h2 className="font-semibold">{t("playground.request")}</h2>
           <div className="space-y-3 text-sm">
             <div className="space-y-1">
-              <span className="font-medium">Model</span>
+              <span className="font-medium">{t("playground.model")}</span>
               <Select
                 value={modelKey}
-                placeholder="Choose a model"
+                placeholder={t("playground.chooseModel")}
                 onValueChange={setModelKey}
                 options={models.map(m => ({
                   value: `${m.provider}/${m.model}`,
@@ -108,24 +110,25 @@ export function PlaygroundPage() {
                     </Badge>
                   ))}
                   <span className="text-xs text-muted-foreground">
-                    {formatTokens(model.contextWindow)} context window
+                    {t("playground.window", {
+                      size: formatTokens(model.contextWindow),
+                    })}
                   </span>
                 </div>
               ) : null}
               {provider && provider.credential.status !== "Configured" ? (
                 <p className="text-xs text-warning">
-                  {provider.name} has no saved key. A real run would use the
-                  platform key when available.
+                  {t("playground.noKey", { name: provider.name })}
                 </p>
               ) : null}
             </div>
             <div className="space-y-1">
-              <span className="font-medium">Context</span>
+              <span className="font-medium">{t("playground.context")}</span>
               <Select
                 value={contextId}
                 onValueChange={setContextId}
                 options={[
-                  { value: NO_CONTEXT, label: "No context" },
+                  { value: NO_CONTEXT, label: t("playground.noContext") },
                   ...configurations.map(c => ({
                     value: c.id,
                     label: c.name,
@@ -134,16 +137,16 @@ export function PlaygroundPage() {
               />
             </div>
             <label className="block space-y-1">
-              <span className="font-medium">System instructions</span>
+              <span className="font-medium">{t("playground.system")}</span>
               <Textarea
                 rows={3}
                 value={system}
                 onChange={event => setSystem(event.target.value)}
-                placeholder="Optional, added after the context instructions"
+                placeholder={t("playground.systemPlaceholder")}
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-medium">Message</span>
+              <span className="font-medium">{t("playground.message")}</span>
               <Textarea
                 rows={5}
                 value={input}
@@ -159,14 +162,14 @@ export function PlaygroundPage() {
               disabled={!model || !input.trim() || run.isPending}
             >
               <Play className="size-4" />
-              {run.isPending ? "Running..." : "Run (Ctrl+Enter)"}
+              {run.isPending ? t("playground.running") : t("playground.run")}
             </Button>
           </div>
         </ContentPanel>
 
         <div className="space-y-4">
           <ContentPanel className="space-y-3">
-            <h2 className="font-semibold">Response</h2>
+            <h2 className="font-semibold">{t("playground.response")}</h2>
             {result ? (
               <div className="space-y-3 text-sm">
                 <pre className="whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">
@@ -174,39 +177,47 @@ export function PlaygroundPage() {
                 </pre>
                 <dl className="grid grid-cols-2 gap-y-1 text-xs sm:grid-cols-4">
                   <div>
-                    <dt className="text-muted-foreground">Input</dt>
+                    <dt className="text-muted-foreground">
+                      {t("playground.input")}
+                    </dt>
                     <dd>{formatTokens(result.inputTokens)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Output</dt>
+                    <dt className="text-muted-foreground">
+                      {t("playground.output")}
+                    </dt>
                     <dd>{formatTokens(result.outputTokens)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Context</dt>
+                    <dt className="text-muted-foreground">
+                      {t("playground.context")}
+                    </dt>
                     <dd>{formatTokens(result.contextTokens)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Est. cost</dt>
+                    <dt className="text-muted-foreground">
+                      {t("playground.estCost")}
+                    </dt>
                     <dd>{formatMoney(result.estimatedCost)}</dd>
                   </div>
                 </dl>
                 <p className="text-xs text-muted-foreground">
-                  Simulated in {result.latencyMs} ms. Numbers are placeholders.
+                  {t("playground.latency", { ms: result.latencyMs })}
                 </p>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Run a request to see the simulated response.
+                {t("playground.runHint")}
               </p>
             )}
           </ContentPanel>
           <ContentPanel className="space-y-3">
-            <h2 className="font-semibold">Context preview</h2>
+            <h2 className="font-semibold">{t("playground.contextPreview")}</h2>
             {draft ? (
               <ComposedPreview input={draft} />
             ) : (
               <p className="text-sm text-muted-foreground">
-                Choose a context to see what the model would receive.
+                {t("playground.chooseContext")}
               </p>
             )}
           </ContentPanel>
