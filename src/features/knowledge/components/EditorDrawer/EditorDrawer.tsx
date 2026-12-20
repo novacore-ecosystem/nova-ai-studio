@@ -16,7 +16,6 @@ import {
   SheetHeader,
   SheetTitle,
   Skeleton,
-  Textarea,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import {
@@ -24,6 +23,7 @@ import {
   useSaveContentMutation,
 } from "@/features/knowledge/api/knowledge.queries";
 import type { ResourceFile } from "@/services/storage/storage.types";
+import { EditorSurface } from "@/features/knowledge/components/EditorDrawer/EditorSurface";
 import { useT } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
@@ -56,22 +56,18 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
   const original = content.data ?? "";
   const dirty = !!file && content.isSuccess && text !== original;
 
-  useEffect(
-    () => {
-      if (content.isSuccess) setText(content.data);
-      setNote("");
-    },
-    [content.isSuccess, content.data, file?.id]);
+  useEffect(() => {
+    if (content.isSuccess) setText(content.data);
+    setNote("");
+  }, [content.isSuccess, content.data, file?.id]);
 
-  useEffect(
-    () => {
-      if (!dirty) return;
+  useEffect(() => {
+    if (!dirty) return;
 
-      const guard = (event: BeforeUnloadEvent) => event.preventDefault();
-      window.addEventListener("beforeunload", guard);
-      return () => window.removeEventListener("beforeunload", guard);
-    },
-    [dirty]);
+    const guard = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [dirty]);
 
   const submit = async () => {
     if (!file || !dirty) return;
@@ -84,7 +80,8 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
       });
       toast.success(
         t("knowledge.dialogs.saved", { name: file.name }),
-        t("knowledge.dialogs.version", { version: saved.currentVersion }));
+        t("knowledge.dialogs.version", { version: saved.currentVersion }),
+      );
       setNote("");
     } catch (error) {
       toast.error(t("knowledge.dialogs.saveFailed"), errorMessage(error));
@@ -112,9 +109,7 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
               ) : null}
             </SheetTitle>
             <SheetDescription>
-              {t(
-"knowledge.dialogs.savingCreates",
-{
+              {t("knowledge.dialogs.savingCreates", {
                 version: (file?.currentVersion ?? 0) + 1,
               })}
             </SheetDescription>
@@ -123,18 +118,11 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
             {content.isLoading ? (
               <Skeleton className="h-full w-full" />
             ) : (
-              <Textarea
-                aria-label={t("knowledge.dialogs.fileContent")}
+              <EditorSurface
+                name={file?.name ?? ""}
                 value={text}
-                spellCheck={false}
-                onChange={event => setText(event.target.value)}
-                onKeyDown={event => {
-                  if ((event.ctrlKey || event.metaKey) && event.key === "s") {
-                    event.preventDefault();
-                    void submit();
-                  }
-                }}
-                className="min-h-0 flex-1 resize-none font-mono text-sm"
+                onChange={setText}
+                onSave={() => void submit()}
               />
             )}
             {hint ? <p className="text-xs text-warning">{hint}</p> : null}
@@ -158,9 +146,7 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
           <DialogHeader>
             <DialogTitle>{t("knowledge.dialogs.discardTitle")}</DialogTitle>
             <DialogDescription>
-              {t(
-"knowledge.dialogs.discardDescription",
-{
+              {t("knowledge.dialogs.discardDescription", {
                 name: file?.name ?? "",
               })}
             </DialogDescription>
