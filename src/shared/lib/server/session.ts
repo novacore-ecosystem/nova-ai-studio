@@ -5,6 +5,7 @@ export const SESSION_COOKIE = "NovaAiSession";
 export function tokenExpiry(token: string): number | null {
   const payload = token.split(".")[1];
   if (!payload) return null;
+
   try {
     const json = Buffer.from(
       payload.replace(/-/g, "+").replace(/_/g, "/"),

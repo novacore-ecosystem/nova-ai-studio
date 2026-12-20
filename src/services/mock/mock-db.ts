@@ -64,9 +64,11 @@ let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
 function readStored(): MockDb | null {
   if (typeof window === "undefined") return null;
+
   try {
     const raw = window.localStorage.getItem(MOCK_DB_STORAGE_KEY);
     if (!raw) return null;
+
     const parsed = JSON.parse(raw) as MockDb;
     return parsed.schema === SCHEMA_VERSION ? parsed : null;
   } catch {
@@ -76,6 +78,7 @@ function readStored(): MockDb | null {
 
 function persist(db: MockDb): void {
   if (typeof window === "undefined") return;
+
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(
     () => {
@@ -90,6 +93,7 @@ function persist(db: MockDb): void {
 
 export function getDb(): MockDb {
   if (current) return current;
+
   current = readStored() ?? { ...createSeed(), schema: SCHEMA_VERSION };
   return current;
 }

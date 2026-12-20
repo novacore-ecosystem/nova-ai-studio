@@ -40,6 +40,7 @@ export function DefaultsPanel() {
     [input, draft]);
 
   if (isLoading || (!draft && !isError)) return <LoadingState />;
+
   if (isError || !input || !draft) return <ErrorState onRetry={refetch} />;
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(input.defaults);

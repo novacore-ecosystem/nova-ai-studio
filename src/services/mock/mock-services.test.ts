@@ -110,6 +110,7 @@ describe(
         });
         const [first, second] = files;
         if (!first || !second) return;
+
         expect(
           await rejects(storage.renameFile(first.id, second.name)),
         ).not.toBeNull();

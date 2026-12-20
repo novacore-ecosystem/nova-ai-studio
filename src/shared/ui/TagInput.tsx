@@ -27,6 +27,7 @@ export function TagInput({
     const tag = normalized(raw);
     setDraft("");
     if (!tag || value.includes(tag)) return;
+
     onChange([...value, tag]);
   };
 

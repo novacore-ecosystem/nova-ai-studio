@@ -70,6 +70,7 @@ export function composeContext(
   for (const selector of selectors) {
     for (const file of filesFor(db, selector)) {
       if (seen.has(file.id)) continue;
+
       seen.add(file.id);
       const versions = db.versions[file.id] ?? [];
       const text =

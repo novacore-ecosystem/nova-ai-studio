@@ -15,5 +15,6 @@ export function RequireAccess({
 }) {
   const can = useCan();
   if (!can(permission)) return <AccessDenied homeHref="/" backHref="/" />;
+
   return <>{children}</>;
 }

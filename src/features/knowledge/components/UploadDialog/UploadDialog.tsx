@@ -46,6 +46,7 @@ async function readText(file: File): Promise<string | null> {
   const isText =
     file.type.startsWith("text/") || TEXT_EXTENSIONS.test(file.name);
   if (!isText || file.size > 1_000_000) return null;
+
   return file.text();
 }
 
@@ -82,6 +83,7 @@ export function UploadDialog({
   useEffect(
     () => {
       if (!open) return;
+
       setFolderId(defaultFolderId);
       setQueue([]);
       if (initialFiles.length) addFiles(initialFiles);

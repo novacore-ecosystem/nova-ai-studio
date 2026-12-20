@@ -29,8 +29,10 @@ export function clone<T>(value: T): T {
 export function fileKindOf(contentType: string, name: string) {
   const lower = name.toLowerCase();
   if (contentType.startsWith("image/")) return "image" as const;
+
   if (contentType === "application/pdf" || lower.endsWith(".pdf"))
     return "pdf" as const;
+
   const isText =
     contentType.startsWith("text/") ||
     contentType === "application/json" ||

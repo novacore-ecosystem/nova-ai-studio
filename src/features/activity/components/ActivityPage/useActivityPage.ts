@@ -23,7 +23,9 @@ export function useActivityPage() {
       const term = search.trim().toLowerCase();
       return (query.data ?? []).filter(e => {
         if (kind !== "all" && e.kind !== kind) return false;
+
         if (!term) return true;
+
         return [e.action, e.target, e.actor, e.detail].some(v =>
           v.toLowerCase().includes(term),
         );

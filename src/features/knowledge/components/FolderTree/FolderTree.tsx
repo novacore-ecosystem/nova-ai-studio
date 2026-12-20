@@ -54,6 +54,7 @@ const TreeNode = memo(function TreeNode(props: NodeProps) {
       <div
         onDragOver={event => {
           if (!acceptsDrop(event)) return;
+
           event.preventDefault();
           setOver(true);
         }}
@@ -61,6 +62,7 @@ const TreeNode = memo(function TreeNode(props: NodeProps) {
         onDrop={event => {
           setOver(false);
           if (!acceptsDrop(event)) return;
+
           event.preventDefault();
           onDropEntries(folder.id, event);
         }}
@@ -161,6 +163,7 @@ export function FolderTree(props: FolderTreeProps) {
       <div
         onDragOver={event => {
           if (!acceptsDrop(event)) return;
+
           event.preventDefault();
           setRootOver(true);
         }}
@@ -168,6 +171,7 @@ export function FolderTree(props: FolderTreeProps) {
         onDrop={event => {
           setRootOver(false);
           if (!acceptsDrop(event)) return;
+
           event.preventDefault();
           onDropEntries(null, event);
         }}

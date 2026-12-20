@@ -32,6 +32,7 @@ function getSystemTheme(): ThemeChoice {
 /** Saved choice first; a first-time visitor (or an unreadable/invalid saved value) follows the OS preference once. */
 export function resolveInitialTheme(): ThemeChoice {
   if (typeof window === "undefined") return "light";
+
   return readStoredTheme() ?? getSystemTheme();
 }
 

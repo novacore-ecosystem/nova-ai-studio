@@ -80,6 +80,7 @@ export function SelectorEditor({
 
   const add = () => {
     if (!target) return;
+
     counter += 1;
     onChange([...value, { id: `new-${Date.now()}-${counter}`, kind, target }]);
     setTarget("");

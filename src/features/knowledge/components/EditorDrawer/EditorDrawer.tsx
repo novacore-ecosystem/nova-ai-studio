@@ -34,6 +34,7 @@ interface EditorDrawerProps {
 
 function jsonHint(name: string, text: string): string | null {
   if (!name.toLowerCase().endsWith(".json")) return null;
+
   try {
     JSON.parse(text);
     return null;
@@ -63,6 +64,7 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
   useEffect(
     () => {
       if (!dirty) return;
+
       const guard = (event: BeforeUnloadEvent) => event.preventDefault();
       window.addEventListener("beforeunload", guard);
       return () => window.removeEventListener("beforeunload", guard);
@@ -71,6 +73,7 @@ export function EditorDrawer({ file, onClose }: EditorDrawerProps) {
 
   const submit = async () => {
     if (!file || !dirty) return;
+
     try {
       const saved = await save.mutateAsync({
         id: file.id,

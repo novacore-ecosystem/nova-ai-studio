@@ -6,6 +6,7 @@ const DEV_GATEWAY_ORIGIN = "http://localhost:5000";
 export function serverApiOrigin(): string {
   const configured = process.env.API_BASE_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
+
   return process.env.NODE_ENV === "production" ? "" : DEV_GATEWAY_ORIGIN;
 }
 
@@ -16,6 +17,7 @@ export function serverApiOrigin(): string {
 export function resolveAuthMode(): AuthMode {
   const wanted = process.env.AUTH_MODE?.trim().toLowerCase();
   if (process.env.NODE_ENV === "production") return "tenancy";
+
   return wanted === "tenancy" ? "tenancy" : "mock";
 }
 

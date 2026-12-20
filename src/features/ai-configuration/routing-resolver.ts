@@ -86,6 +86,7 @@ function inspect(
     });
     return issues;
   }
+
   if (!model.enabled)
     issues.push({
       severity: "error",

@@ -52,6 +52,7 @@ export function MoveDialog({
 
   const submit = async () => {
     if (!items) return;
+
     setBusy(true);
     await onMove(items, target);
     setBusy(false);

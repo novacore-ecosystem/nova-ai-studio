@@ -27,6 +27,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   if (resolveAuthMode() === "mock") {
     const user = mockLogin(username, password);
     if (!user) return failure("Unknown demo account", 401);
+
     const response = Response.json({ success: true, data: {} });
     response.headers.append(
       "set-cookie",
@@ -36,6 +37,7 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const result = await tenancyLogin(username, password);
   if ("error" in result) return failure(result.error, result.status);
+
   const response = Response.json({ success: true, data: {} });
   response.headers.append(
     "set-cookie",

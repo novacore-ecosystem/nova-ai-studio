@@ -91,6 +91,7 @@ export function useKnowledgeHubPage() {
     () => {
       const data = browse.data;
       if (!data) return [];
+
       const folderEntries: Entry[] = filtering
         ? []
         : data.folders.map(folder => ({
@@ -138,6 +139,7 @@ export function useKnowledgeHubPage() {
       anchor.current = key;
       setSelection(current => {
         if (!mode.toggle) return new Set([key]);
+
         const next = new Set(current);
         if (next.has(key)) next.delete(key);
         else next.add(key);
@@ -190,9 +192,12 @@ export function useKnowledgeHubPage() {
     (entry: Entry, name: string) => {
       const trimmed = name.trim();
       if (!trimmed) return "Name is required";
+
       if (FORBIDDEN_NAME.test(trimmed)) return "Name cannot contain / or \\";
+
       if (siblingNames(entry).includes(trimmed.toLowerCase()))
         return "An item with this name already exists here";
+
       return null;
     },
     [siblingNames]);
@@ -201,6 +206,7 @@ export function useKnowledgeHubPage() {
     async (entry: Entry, name: string) => {
       const trimmed = name.trim();
       if (trimmed === entry.name) return;
+
       const request = { id: entry.id, name: trimmed };
       if (entry.type === "folder") await renameFolder.mutateAsync(request);
       else await renameFile.mutateAsync(request);
@@ -249,6 +255,7 @@ export function useKnowledgeHubPage() {
     (target: string | null, event: DragEvent) => {
       const raw = event.dataTransfer.getData(DRAG_MIME);
       if (!raw || !canManage) return;
+
       event.preventDefault();
       void move(
         JSON.parse(raw) as { fileIds: string[]; folderIds: string[] },
@@ -259,7 +266,9 @@ export function useKnowledgeHubPage() {
   const dropExternalFiles = useCallback(
     (event: DragEvent) => {
       if (event.dataTransfer.types.includes(DRAG_MIME)) return;
+
       if (!event.dataTransfer.files.length || !canManage) return;
+
       event.preventDefault();
       setDroppedFiles([...event.dataTransfer.files]);
       setUploadOpen(true);
@@ -315,6 +324,7 @@ export function useKnowledgeHubPage() {
         const target = event.target as HTMLElement;
         const typing = target.closest("input, textarea, [role=dialog]");
         if (typing) return;
+
         const first = selectedEntries[0];
         if (event.key === "F2" && first && canManage) {
           event.preventDefault();

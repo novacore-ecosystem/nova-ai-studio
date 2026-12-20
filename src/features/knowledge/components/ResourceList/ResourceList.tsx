@@ -66,6 +66,7 @@ function useRowBehavior(props: ResourceListProps) {
 
   const keyDown = (entry: Entry, event: KeyboardEvent) => {
     if (event.target !== event.currentTarget) return;
+
     if (event.key === "Enter") {
       event.preventDefault();
       props.onOpen(entry);
@@ -282,6 +283,7 @@ function GridView(props: ResourceListProps) {
             onDragOver={event => {
               if (!isFolder || !event.dataTransfer.types.includes(DRAG_MIME))
                 return;
+
               event.preventDefault();
               setOverKey(key);
             }}
@@ -290,6 +292,7 @@ function GridView(props: ResourceListProps) {
               setOverKey(null);
               if (!isFolder || !event.dataTransfer.types.includes(DRAG_MIME))
                 return;
+
               event.preventDefault();
               props.onDropOnFolder(entry.id, event);
             }}

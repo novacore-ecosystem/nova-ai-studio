@@ -159,6 +159,7 @@ const SECTION_OF: Record<string, string> = {
 
 export function buildBreadcrumb(pathname: string) {
   if (pathname === "/") return [{ label: "Overview" }];
+
   const root = `/${pathname.split("/")[1]}`;
   const section = SECTION_OF[root];
   const items: { label: string; href?: string }[] = section

@@ -27,12 +27,14 @@ const INVALID_NAME = /[\\/:*?"<>|]/;
 function validateName(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) throw new MockError("NameEmpty", "Name cannot be empty");
+
   if (INVALID_NAME.test(trimmed))
     throw new MockError(
       "NameInvalid",
       'Name cannot contain \\ / : * ? " < > |');
   if (trimmed.length > 120)
     throw new MockError("NameTooLong", "Name is longer than 120 characters");
+
   return trimmed;
 }
 
@@ -66,6 +68,7 @@ function assertFolderNameFree(
 
 function pathOfFolder(db: MockDb, folderId: string | null): string {
   if (!folderId) return "";
+
   return db.folders.find(f => f.id === folderId)?.path ?? "";
 }
 
@@ -79,6 +82,7 @@ function descendantFolderIds(db: MockDb, folderId: string): string[] {
 function recomputePaths(db: MockDb, folderId: string): void {
   const folder = db.folders.find(f => f.id === folderId);
   if (!folder) return;
+
   folder.path = `${pathOfFolder(db, folder.parentId)}/${folder.name}`;
   for (const child of db.folders.filter(f => f.parentId === folderId))
     recomputePaths(db, child.id);
@@ -90,6 +94,7 @@ function uniqueFileName(
   name: string): string {
   if (!db.files.some(f => f.folderId === folderId && sameName(f.name, name)))
     return name;
+
   const dot = name.lastIndexOf(".");
   const stem = dot > 0 ? name.slice(0, dot) : name;
   const ext = dot > 0 ? name.slice(dot) : "";
@@ -108,6 +113,7 @@ function uniqueFileName(
 function findFile(db: MockDb, id: string): ResourceFile {
   const file = db.files.find(f => f.id === id);
   if (!file) throw new MockError("NotFound", "File not found");
+
   return file;
 }
 
@@ -122,8 +128,11 @@ function usageOf(db: MockDb, file: ResourceFile): ResourceUsage {
     .filter(c =>
       c.selectors.some(s => {
         if (s.kind === "File") return s.target === file.id;
+
         if (s.kind === "Category") return s.target === file.category;
+
         if (s.kind === "Tag") return file.tags.includes(s.target);
+
         const selectedPath = pathOfFolder(db, s.target);
         return (
           !!file.folderId &&
@@ -184,6 +193,7 @@ async function simulateUpload(
   onProgress: (progress: UploadProgress) => void): Promise<void> {
   if (request.sizeBytes > MAX_UPLOAD_BYTES)
     throw new MockError("FileTooLarge", "File is larger than 25 MB");
+
   const steps = 6;
   for (let i = 1; i <= steps; i += 1) {
     await delay(120, 260);
@@ -216,6 +226,7 @@ export const mockStorageService: ContextResourceService = {
       query.global && search ? true : f.folderId === query.folderId;
     const matches = (f: ResourceFile) => {
       if (!inScope(f)) return false;
+
       if (search) {
         const hit =
           f.name.toLowerCase().includes(search) ||
@@ -224,9 +235,12 @@ export const mockStorageService: ContextResourceService = {
         if (!hit) return false;
       }
       if (query.category && f.category !== query.category) return false;
+
       if (query.kind && f.kind !== query.kind) return false;
+
       if (query.tags?.length && !query.tags.every(t => f.tags.includes(t)))
         return false;
+
       return true;
     };
     const files = db.files.filter(matches).sort(compareFiles(query));
@@ -313,6 +327,7 @@ export const mockStorageService: ContextResourceService = {
     return mutateDb(db => {
       const folder = db.folders.find(f => f.id === id);
       if (!folder) throw new MockError("NotFound", "Folder not found");
+
       const clean = validateName(name);
       assertFolderNameFree(db, folder.parentId, clean, id);
       const previous = folder.name;
@@ -367,9 +382,11 @@ export const mockStorageService: ContextResourceService = {
       const target = request.targetFolderId;
       if (target && !db.folders.some(f => f.id === target))
         throw new MockError("NotFound", "Destination folder not found");
+
       for (const folderId of request.folderIds) {
         const folder = db.folders.find(f => f.id === folderId);
         if (!folder) continue;
+
         if (target && descendantFolderIds(db, folderId).includes(target))
           throw new MockError(
             "InvalidMove",
@@ -474,6 +491,7 @@ export const mockStorageService: ContextResourceService = {
     const file = findFile(db, id);
     if (file.kind !== "text")
       throw new MockError("NotText", "This file type cannot be edited as text");
+
     return currentContent(db, id);
   },
 

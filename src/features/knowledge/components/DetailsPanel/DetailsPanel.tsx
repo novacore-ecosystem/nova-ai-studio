@@ -194,6 +194,7 @@ export function DetailsPanel(props: DetailsPanelProps) {
 
   if (wide) {
     if (!file) return null;
+
     return (
       <aside className="w-80 shrink-0 overflow-y-auto rounded-lg border border-border bg-card">
         <div className="flex items-center justify-between border-b border-border p-3">

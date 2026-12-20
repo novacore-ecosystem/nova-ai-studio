@@ -15,5 +15,6 @@ export async function getServerSession(): Promise<SessionUser | null> {
 
   const expiry = tokenExpiry(value);
   if (expiry === null || expiry <= Date.now()) return null;
+
   return userFromToken(value);
 }

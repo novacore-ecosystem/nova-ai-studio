@@ -77,6 +77,7 @@ const asList = (value: string | string[] | undefined) =>
 export function userFromToken(token: string): SessionUser | null {
   const payload = token.split(".")[1];
   if (!payload) return null;
+
   try {
     const claims = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8"),

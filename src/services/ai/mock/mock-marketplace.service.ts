@@ -31,12 +31,14 @@ function compareVersions(a: string, b: string): number {
 function findPackage(db: MockDb, id: string): MarketplacePackage {
   const found = db.packages.find(p => p.id === id);
   if (!found) throw new MockError("NotFound", "Package not found");
+
   return found;
 }
 
 function findRequest(db: MockDb, id: string): AccessRequest {
   const found = db.requests.find(r => r.id === id);
   if (!found) throw new MockError("NotFound", "Request not found");
+
   return found;
 }
 
@@ -48,6 +50,7 @@ function manifestFromFiles(
     const file = db.files.find(f => f.id === id);
     if (!file)
       throw new MockError("NotFound", "A selected file no longer exists");
+
     const versions = db.versions[id] ?? [];
     const snapshot =
       file.kind === "text"
@@ -73,7 +76,9 @@ function manifestFromFiles(
 
 function hasAccess(db: MockDb, pkg: MarketplacePackage): boolean {
   if (pkg.publisherTenantId === db.tenant.id) return true;
+
   if (pkg.accessMode === "Open") return true;
+
   return db.requests.some(
     r =>
       r.packageId === pkg.id &&
@@ -90,6 +95,7 @@ function decide(
   note: string) {
   if (request.status !== "Pending")
     throw new MockError("NotPending", "This request already has a decision");
+
   request.status = approve ? "Approved" : "Rejected";
   request.decidedAt = nowIso();
   request.decisionNote = note;
@@ -133,6 +139,7 @@ export const mockMarketplaceService: MarketplaceService = {
     return mutateDb(db => {
       const name = request.name.trim();
       if (!name) throw new MockError("NameEmpty", "Package name is required");
+
       const existing = request.id
         ? db.drafts.find(d => d.id === request.id)
         : undefined;
@@ -195,8 +202,10 @@ export const mockMarketplaceService: MarketplaceService = {
     return mutateDb(db => {
       const draft = db.drafts.find(d => d.id === request.draftId);
       if (!draft) throw new MockError("NotFound", "Draft not found");
+
       if (!VERSION_PATTERN.test(request.version))
         throw new MockError("VersionInvalid", "Use a version like 1.0.0");
+
       if (draft.fileIds.length === 0)
         throw new MockError(
           "EmptyPackage",
@@ -299,6 +308,7 @@ export const mockMarketplaceService: MarketplaceService = {
       const pkg = findPackage(db, packageId);
       if (pkg.publisherTenantId === db.tenant.id)
         throw new MockError("OwnPackage", "You published this package");
+
       const duplicate = db.requests.some(
         r =>
           r.packageId === packageId &&
@@ -350,6 +360,7 @@ export const mockMarketplaceService: MarketplaceService = {
       const request = findRequest(db, id);
       if (request.publisherTenantId !== db.tenant.id)
         throw new MockError("Forbidden", "Only the publisher can decide");
+
       decide(db, request, approve, db.actor, note);
       return clone(request);
     });
@@ -408,12 +419,14 @@ export const mockMarketplaceService: MarketplaceService = {
       const pkg = findPackage(db, packageId);
       if (pkg.status === "Withdrawn")
         throw new MockError("Withdrawn", "This package was unpublished");
+
       if (!hasAccess(db, pkg))
         throw new MockError(
           "AccessDenied",
           "Request access and wait for approval first");
       const snapshot = pkg.versions.find(v => v.version === version);
       if (!snapshot) throw new MockError("NotFound", "Version not found");
+
       if (
         db.imports.some(i => i.packageId === packageId && i.version === version)
       )

@@ -9,6 +9,7 @@ function find(db: MockDb, id: string): ContextConfiguration {
   const config = db.configurations.find(c => c.id === id);
   if (!config)
     throw new MockError("NotFound", "Context configuration not found");
+
   return config;
 }
 
@@ -18,10 +19,12 @@ function cleanName(
   exceptId?: string): string {
   const trimmed = name.trim();
   if (!trimmed) throw new MockError("NameEmpty", "Name cannot be empty");
+
   const clash = db.configurations.some(
     c => c.id !== exceptId && c.name.toLowerCase() === trimmed.toLowerCase(),
   );
   if (clash) throw new MockError("NameConflict", `"${trimmed}" already exists`);
+
   return trimmed;
 }
 
@@ -206,6 +209,7 @@ export const mockContextService: ContextConfigurationService = {
     return mutateDb(db => {
       const assignment = db.assignments.find(a => a.id === id);
       if (!assignment) throw new MockError("NotFound", "Assignment not found");
+
       const config = find(db, assignment.configurationId);
       if (config.archived && isActive)
         throw new MockError(

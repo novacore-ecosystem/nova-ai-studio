@@ -23,5 +23,6 @@ export function useSessionUser(): SessionUser {
   const user = useContext(SessionContext);
   if (!user)
     throw new Error("useSessionUser must be used inside the workspace");
+
   return user;
 }

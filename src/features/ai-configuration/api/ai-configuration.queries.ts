@@ -50,6 +50,7 @@ export function useResolutionInput() {
     () => {
       if (!routing.data || !defaults.data || !providers.data || !models.data)
         return null;
+
       return {
         defaults: defaults.data,
         overrides: routing.data.overrides,

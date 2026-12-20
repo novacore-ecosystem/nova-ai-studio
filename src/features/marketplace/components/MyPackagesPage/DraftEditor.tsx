@@ -58,6 +58,7 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
   useEffect(
     () => {
       if (!draft) return;
+
       setStep("edit");
       setFilter("");
       setNotes("");
@@ -277,5 +278,6 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
 function bump(version: string): string {
   const parts = version.split(".").map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return version;
+
   return `${parts[0]}.${(parts[1] ?? 0) + 1}.0`;
 }

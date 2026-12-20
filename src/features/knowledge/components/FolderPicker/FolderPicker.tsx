@@ -97,5 +97,6 @@ export function folderPathLabel(
   folders: FolderNode[],
   id: string | null): string {
   if (!id) return "Top level";
+
   return folders.find(f => f.id === id)?.path ?? "Unknown folder";
 }

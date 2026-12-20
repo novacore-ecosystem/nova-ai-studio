@@ -7,6 +7,7 @@ import { logActivity } from "@/services/mock/mock-log";
 function findProvider(providers: ProviderInfo[], key: string): ProviderInfo {
   const provider = providers.find(p => p.key === key);
   if (!provider) throw new MockError("NotFound", "Provider not found");
+
   return provider;
 }
 
@@ -38,6 +39,7 @@ export const mockConfigurationService: AiConfigurationService = {
       const secret = request.secret.trim();
       if (secret.length < 8)
         throw new MockError("InvalidSecret", "The key looks too short");
+
       // Only a hint is kept; the secret is dropped on purpose
       provider.credential = {
         status: "Configured",
@@ -85,6 +87,7 @@ export const mockConfigurationService: AiConfigurationService = {
       const provider = findProvider(db.providers, key);
       if (provider.credential.status !== "Configured")
         throw new MockError("NotConfigured", "Save a key first");
+
       // Simulation only: keys ending with 0000 fail, nothing is sent to a provider
       const ok = provider.credential.hint !== "0000";
       provider.credential.verification = ok ? "SimulatedOk" : "SimulatedFailed";
@@ -111,6 +114,7 @@ export const mockConfigurationService: AiConfigurationService = {
         m => m.provider === provider && m.model === model,
       );
       if (!found) throw new MockError("NotFound", "Model not found");
+
       found.enabled = enabled;
       logActivity(
         db,

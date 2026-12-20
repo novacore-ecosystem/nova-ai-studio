@@ -55,6 +55,7 @@ export function useModelRoutingPage() {
   const nodes = useMemo<RoutingNode[]>(
     () => {
       if (!input) return [];
+
       return input.applications.flatMap(app => {
         const appTarget = { application: app.key, feature: ANY_FEATURE };
         const appNode: RoutingNode = {
@@ -96,11 +97,13 @@ export function useModelRoutingPage() {
 
   const startOverride = () => {
     if (!current) return;
+
     setDraft(structuredClone(current.resolution.selection));
   };
 
   const saveOverride = async () => {
     if (!current || !draft) return;
+
     try {
       await save.mutateAsync({ ...current.target, selection: draft });
       toast.success(
@@ -116,6 +119,7 @@ export function useModelRoutingPage() {
       setDraft(null);
       return;
     }
+
     try {
       await remove.mutateAsync(current.override.id);
       setDraft(null);

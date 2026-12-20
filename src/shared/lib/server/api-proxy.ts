@@ -73,6 +73,7 @@ export async function proxyToBackend(request: NextRequest): Promise<Response> {
   const responseHeaders = new Headers();
   upstream.headers.forEach((value, name) => {
     if (name === "set-cookie" || DROPPED_RESPONSE_HEADERS.has(name)) return;
+
     responseHeaders.set(name, value);
   });
   for (const cookie of upstream.headers.getSetCookie())

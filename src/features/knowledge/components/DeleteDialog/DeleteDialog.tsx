@@ -48,6 +48,7 @@ export function DeleteDialog({
 
   const run = async (force: boolean) => {
     if (!entries) return;
+
     const items = splitKeys(entries.map(entryKey));
     try {
       const report = await remove.mutateAsync({ ...items, force });

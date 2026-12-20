@@ -31,6 +31,7 @@ export function InlineRename({
   useEffect(
     () => {
       if (!editing) return;
+
       setDraft(value);
       setError(null);
       const handle = requestAnimationFrame(() => {
@@ -46,16 +47,19 @@ export function InlineRename({
 
   const commit = async () => {
     if (saving) return;
+
     const next = draft.trim();
     if (next === value) {
       onEditingChange(false);
       return;
     }
+
     const problem = !next ? "Name cannot be empty" : (validate?.(next) ?? null);
     if (problem) {
       setError(problem);
       return;
     }
+
     setSaving(true);
     try {
       await onCommit(next);

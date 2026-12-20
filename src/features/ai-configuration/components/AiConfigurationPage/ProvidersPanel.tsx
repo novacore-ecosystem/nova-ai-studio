@@ -58,6 +58,7 @@ export function ProvidersPanel() {
       </div>
     );
   if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
+
   const providers = query.data ?? [];
   if (providers.length === 0)
     return <EmptyState title="No providers in the catalog" />;
@@ -198,6 +199,7 @@ export function ProvidersPanel() {
         loading={remove.isPending}
         onConfirm={async () => {
           if (!removing) return;
+
           await remove.mutateAsync(removing.key);
           toast.success(`${removing.name} key removed`);
           setRemoving(null);

@@ -29,8 +29,10 @@ export function ModelRoutingPage() {
   const canManage = useCan()(Permissions.Config.Manage);
 
   if (page.isLoading) return <LoadingState />;
+
   if (page.isError || !page.input || !page.tenant)
     return <ErrorState onRetry={page.refetch} />;
+
   const { input, tenant, current } = page;
 
   const inheritedFrom = current

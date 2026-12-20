@@ -41,6 +41,7 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
 
   const submit = async () => {
     if (!provider) return;
+
     try {
       await save.mutateAsync({ provider: provider.key, secret, baseUrl });
       toast.success(

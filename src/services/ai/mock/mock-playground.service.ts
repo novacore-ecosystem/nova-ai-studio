@@ -10,6 +10,7 @@ export const mockPlaygroundService: PlaygroundService = {
       m => m.provider === request.provider && m.model === request.model,
     );
     if (!model) throw new MockError("NotFound", "Choose a model first");
+
     if (!request.input.trim())
       throw new MockError("InputEmpty", "Write a message to test");
 

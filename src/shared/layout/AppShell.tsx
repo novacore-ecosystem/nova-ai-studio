@@ -166,6 +166,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
 
   const openApplication = (application: ApplicationDefinition) => {
     if (application.id === "ai-studio") return;
+
     window.open(application.href, "_blank", "noopener");
   };
 
