@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Badge } from "@novacore-ecosystem/frontend-next-shadcn";
+import { Badge } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import {
   ModelSelector,
@@ -11,6 +11,7 @@ import type { RoutingNode } from "@/features/model-routing/components/ModelRouti
 import type { ModelSelection } from "@/services/ai/ai.types";
 import type { ResolutionInput } from "@/features/ai-configuration";
 import { useT } from "@/shared/i18n";
+import { GuardedButton } from "@/shared/ui";
 import { formatCompact, formatMoney } from "@/shared/lib/format";
 
 interface RoutingDetailProps {
@@ -128,18 +129,24 @@ export function RoutingDetail({
             models={input.models}
             disabled={!canManage}
           />
-          {canManage ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={onSave} loading={saving} disabled={!dirty}>
-                {t("routing.saveOverride")}
-              </Button>
-              <Button variant="outline" onClick={onRevert} loading={removing}>
-                {node.override
-                  ? t("routing.removeOverride")
-                  : t("common.cancel")}
-              </Button>
-            </div>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <GuardedButton
+              allowed={canManage}
+              onClick={onSave}
+              loading={saving}
+              disabled={!dirty}
+            >
+              {t("routing.saveOverride")}
+            </GuardedButton>
+            <GuardedButton
+              allowed={canManage}
+              variant="outline"
+              onClick={onRevert}
+              loading={removing}
+            >
+              {node.override ? t("routing.removeOverride") : t("common.cancel")}
+            </GuardedButton>
+          </div>
         </section>
       ) : (
         <section className="space-y-3 rounded-lg border border-dashed border-border p-4">
@@ -153,11 +160,13 @@ export function RoutingDetail({
                 : "",
             })}
           </p>
-          {canManage ? (
-            <Button variant="outline" onClick={onStartOverride}>
-              {t("routing.overrideHere")}
-            </Button>
-          ) : null}
+          <GuardedButton
+            allowed={canManage}
+            variant="outline"
+            onClick={onStartOverride}
+          >
+            {t("routing.overrideHere")}
+          </GuardedButton>
         </section>
       )}
     </div>

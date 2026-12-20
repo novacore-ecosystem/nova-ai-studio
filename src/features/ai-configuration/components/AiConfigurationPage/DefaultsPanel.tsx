@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  Button,
   ErrorState,
   FormField,
   LoadingState,
@@ -23,6 +22,7 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { formatDateTime } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
+import { GuardedButton } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
 const NONE = "__none";
@@ -161,22 +161,24 @@ export function DefaultsPanel() {
             </div>
           ) : null}
         </section>
-        {canManage ? (
+        <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <Button
+            <GuardedButton
+              allowed={canManage}
               onClick={() => void submit()}
               loading={save.isPending}
               disabled={!dirty}
             >
               {t("aicfg.saveChanges")}
-            </Button>
-            <Button
+            </GuardedButton>
+            <GuardedButton
+              allowed={canManage}
               variant="ghost"
               disabled={!dirty || save.isPending}
               onClick={() => setDraft(structuredClone(input.defaults))}
             >
               {t("aicfg.discard")}
-            </Button>
+            </GuardedButton>
             {dirty ? (
               <span className="text-xs text-muted-foreground">
                 {t("aicfg.unsaved")}
@@ -191,9 +193,12 @@ export function DefaultsPanel() {
               </span>
             ) : null}
           </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">{t("aicfg.viewOnly")}</p>
-        )}
+          {!canManage ? (
+            <p className="text-sm text-muted-foreground">
+              {t("aicfg.viewOnly")}
+            </p>
+          ) : null}
+        </div>
       </div>
       <aside className="space-y-3">
         <h3 className="font-semibold">{t("aicfg.status")}</h3>

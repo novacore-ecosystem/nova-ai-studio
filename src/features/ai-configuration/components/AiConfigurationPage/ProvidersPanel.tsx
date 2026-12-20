@@ -4,7 +4,6 @@ import { useState } from "react";
 import { KeyRound, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 import {
   Badge,
-  Button,
   ConfirmDialog,
   EmptyState,
   ErrorState,
@@ -26,6 +25,7 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { formatDateTime } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
+import { GuardedButton } from "@/shared/ui";
 import { useT, type Translator } from "@/shared/i18n";
 
 function verificationBadge(provider: ProviderInfo, t: Translator) {
@@ -143,46 +143,47 @@ export function ProvidersPanel() {
                 ) : null}
               </dl>
 
-              {canManage ? (
-                <footer className="mt-auto flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    variant={configured ? "outline" : "primary"}
-                    onClick={() => setEditing(provider)}
-                  >
-                    <KeyRound className="size-4" />
-                    {configured ? t("aicfg.replaceKey") : t("aicfg.addKey")}
-                  </Button>
-                  {configured ? (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        loading={
-                          verify.isPending && verify.variables === provider.key
-                        }
-                        onClick={() => void runVerify(provider)}
-                      >
-                        {provider.credential.verification ===
-                        "SimulatedFailed" ? (
-                          <ShieldAlert className="size-4" />
-                        ) : (
-                          <ShieldCheck className="size-4" />
-                        )}
-                        {t("aicfg.checkKey")}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setRemoving(provider)}
-                      >
-                        <Trash2 className="size-4" />
-                        {t("aicfg.remove")}
-                      </Button>
-                    </>
-                  ) : null}
-                </footer>
-              ) : null}
+              <footer className="mt-auto flex flex-wrap gap-2">
+                <GuardedButton
+                  allowed={canManage}
+                  size="sm"
+                  variant={configured ? "outline" : "primary"}
+                  onClick={() => setEditing(provider)}
+                >
+                  <KeyRound className="size-4" />
+                  {configured ? t("aicfg.replaceKey") : t("aicfg.addKey")}
+                </GuardedButton>
+                {configured ? (
+                  <>
+                    <GuardedButton
+                      allowed={canManage}
+                      size="sm"
+                      variant="outline"
+                      loading={
+                        verify.isPending && verify.variables === provider.key
+                      }
+                      onClick={() => void runVerify(provider)}
+                    >
+                      {provider.credential.verification ===
+                      "SimulatedFailed" ? (
+                        <ShieldAlert className="size-4" />
+                      ) : (
+                        <ShieldCheck className="size-4" />
+                      )}
+                      {t("aicfg.checkKey")}
+                    </GuardedButton>
+                    <GuardedButton
+                      allowed={canManage}
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setRemoving(provider)}
+                    >
+                      <Trash2 className="size-4" />
+                      {t("aicfg.remove")}
+                    </GuardedButton>
+                  </>
+                ) : null}
+              </footer>
             </section>
           );
         })}

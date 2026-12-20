@@ -11,10 +11,7 @@ import {
   Switch,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import {
-  CAPABILITY_LABEL,
-  TIER_TONE,
-} from "@/features/ai-configuration/ai-labels";
+import { TIER_TONE } from "@/features/ai-configuration/ai-labels";
 import {
   useModelEnabledMutation,
   useModelsQuery,

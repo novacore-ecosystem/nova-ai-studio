@@ -20,6 +20,7 @@ import {
 import { ANY_FEATURE, type ContextConfiguration } from "@/services/ai/ai.types";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { GuardedButton } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
 
 interface AssignmentsPanelProps {
@@ -120,61 +121,61 @@ export function AssignmentsPanel({
         ))}
       </ul>
 
-      {canManage ? (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Select
-              className="w-48"
-              value={application}
-              placeholder={t("contexts.application")}
-              onValueChange={value => {
-                setApplication(value);
-                setFeature(ANY_FEATURE);
-              }}
-              options={applications.map(a => ({
-                value: a.key,
-                label: a.name,
-              }))}
-            />
-            <Select
-              className="w-48"
-              value={feature}
-              disabled={!app}
-              onValueChange={setFeature}
-              options={[
-                { value: ANY_FEATURE, label: t("contexts.allFeatures") },
-                ...(app?.features ?? []).map(f => ({
-                  value: f.key,
-                  label: f.name,
-                })),
-              ]}
-            />
-            <Button
-              size="sm"
-              disabled={!application || save.isPending}
-              onClick={() =>
-                run(
-                  () =>
-                    save.mutateAsync({
-                      application,
-                      feature,
-                      configurationId: configuration.id,
-                      maxTokens: null,
-                      isActive: false,
-                    }),
-                  t("contexts.assignedOff"))
-              }
-            >
-              <Plus className="size-4" /> {t("contexts.assign")}
-            </Button>
-          </div>
-          {replaced ? (
-            <p className="text-xs text-warning">
-              {t("contexts.replaces", { name: replaced.name })}
-            </p>
-          ) : null}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            disabled={!canManage}
+            className="w-48"
+            value={application}
+            placeholder={t("contexts.application")}
+            onValueChange={value => {
+              setApplication(value);
+              setFeature(ANY_FEATURE);
+            }}
+            options={applications.map(a => ({
+              value: a.key,
+              label: a.name,
+            }))}
+          />
+          <Select
+            className="w-48"
+            value={feature}
+            disabled={!canManage || !app}
+            onValueChange={setFeature}
+            options={[
+              { value: ANY_FEATURE, label: t("contexts.allFeatures") },
+              ...(app?.features ?? []).map(f => ({
+                value: f.key,
+                label: f.name,
+              })),
+            ]}
+          />
+          <GuardedButton
+            allowed={canManage}
+            size="sm"
+            disabled={!application || save.isPending}
+            onClick={() =>
+              run(
+                () =>
+                  save.mutateAsync({
+                    application,
+                    feature,
+                    configurationId: configuration.id,
+                    maxTokens: null,
+                    isActive: false,
+                  }),
+                t("contexts.assignedOff"))
+            }
+          >
+            <Plus className="size-4" /> {t("contexts.assign")}
+          </GuardedButton>
         </div>
-      ) : null}
+        {replaced ? (
+          <p className="text-xs text-warning">
+            {t("contexts.replaces", { name: replaced.name })}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
