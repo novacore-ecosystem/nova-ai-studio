@@ -1,5 +1,6 @@
 import type { UsagePoint } from "@/services/ai/ai.types";
 import { formatCompact, formatMoney } from "@/shared/lib/format";
+import { useT } from "@/shared/i18n";
 
 export type UsageMetric = "requests" | "tokens" | "cost";
 
@@ -10,9 +11,9 @@ const VALUE: Record<UsageMetric, (p: UsagePoint) => number> = {
 };
 
 const LABEL: Record<UsageMetric, string> = {
-  requests: "Requests",
-  tokens: "Tokens",
-  cost: "Estimated cost",
+  requests: "pages.requests",
+  tokens: "pages.tokens",
+  cost: "pages.estimatedCost",
 };
 
 function show(metric: UsageMetric, value: number): string {
@@ -27,6 +28,7 @@ export function DailyChart({
   days: UsagePoint[];
   metric: UsageMetric;
 }) {
+  const t = useT();
   const values = days.map(VALUE[metric]);
   const max = Math.max(...values, 1);
   const latest = values[values.length - 1] ?? 0;
@@ -34,14 +36,17 @@ export function DailyChart({
   return (
     <figure className="space-y-3">
       <figcaption className="flex items-baseline justify-between text-sm">
-        <span className="font-medium">{LABEL[metric]} per day</span>
+        <span className="font-medium">{t("pages.perDay", { metric: t(LABEL[metric]) })}</span>
         <span className="text-muted-foreground">
-          Last day {show(metric, latest)}
+          {t("pages.lastDay", { value: show(metric, latest) })}
         </span>
       </figcaption>
       <div
         role="img"
-        aria-label={`${LABEL[metric]} per day for the last ${days.length} days`}
+        aria-label={t("pages.perDayAria", {
+          metric: t(LABEL[metric]),
+          days: days.length,
+        })}
         className="flex h-48 items-end gap-1"
       >
         {days.map((day, i) => (

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { useActivityQuery } from "@/features/activity/api/activity.queries";
 import type { ActivityKind } from "@/services/ai/ai.types";
+import { useT } from "@/shared/i18n";
 
 export const ACTIVITY_KINDS: ActivityKind[] = [
   "Configuration",
@@ -14,6 +15,7 @@ export const ACTIVITY_KINDS: ActivityKind[] = [
 ];
 
 export function useActivityPage() {
+  const t = useT();
   const query = useActivityQuery();
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState<ActivityKind | "all">("all");
@@ -34,7 +36,7 @@ export function useActivityPage() {
   return {
     events,
     isLoading: query.isLoading,
-    error: query.error ? "Could not load activity" : undefined,
+    error: query.error ? t("pages.loadFailed") : undefined,
     refetch: query.refetch,
     search,
     setSearch,

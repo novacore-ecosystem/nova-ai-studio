@@ -23,14 +23,16 @@ import {
 } from "@/features/usage/components/UsagePage/DailyChart";
 import { formatCompact, formatMoney } from "@/shared/lib/format";
 import { SampleDataBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 const METRICS: { value: UsageMetric; label: string }[] = [
-  { value: "requests", label: "Requests" },
-  { value: "tokens", label: "Tokens" },
-  { value: "cost", label: "Cost" },
+  { value: "requests", label: "pages.requests" },
+  { value: "tokens", label: "pages.tokens" },
+  { value: "cost", label: "pages.cost" },
 ];
 
 export function UsagePage() {
+  const t = useT();
   const query = useUsageReportQuery();
   const [metric, setMetric] = useState<UsageMetric>("requests");
 
@@ -49,9 +51,9 @@ export function UsagePage() {
   return (
     <>
       <PageHeader
-        title="Usage"
-        description="Model usage over the last 30 days by model, application and task category."
-        status={<SampleDataBadge label="Sample data, not a billing record" />}
+        title={t("pages.usageTitle")}
+        description={t("pages.usageDescription")}
+        status={<SampleDataBadge label={t("pages.usageSample")} />}
       />
       {query.isLoading ? <LoadingState /> : null}
       {query.isError ? (
@@ -61,25 +63,25 @@ export function UsagePage() {
         <>
           <StatCardRow>
             <StatCard
-              label="Requests"
+              label={t("pages.requests")}
               value={formatCompact(totals.requests)}
               icon={<Activity />}
               tone="brand"
             />
             <StatCard
-              label="Tokens"
+              label={t("pages.tokens")}
               value={formatCompact(totals.tokens)}
               icon={<Hash />}
               tone="info"
             />
             <StatCard
-              label="Estimated cost"
+              label={t("pages.estimatedCost")}
               value={formatMoney(totals.cost)}
               icon={<Coins />}
               tone="warning"
             />
             <StatCard
-              label="Avg requests per day"
+              label={t("pages.avgRequests")}
               value={formatCompact(totals.requests / report.days.length)}
               icon={<Sigma />}
             />
@@ -87,7 +89,7 @@ export function UsagePage() {
           <ContentPanel className="space-y-4">
             <div
               role="radiogroup"
-              aria-label="Metric"
+              aria-label={t("pages.metric")}
               className="inline-flex gap-0.5 rounded-md border p-0.5"
             >
               {METRICS.map(m => (
@@ -99,7 +101,7 @@ export function UsagePage() {
                   onClick={() => setMetric(m.value)}
                   className={`rounded px-3 py-1 text-sm transition-colors ${metric === m.value ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  {m.label}
+                  {t(m.label)}
                 </button>
               ))}
             </div>
@@ -108,9 +110,9 @@ export function UsagePage() {
           <ContentPanel>
             <Tabs defaultValue="model" className="space-y-4">
               <TabsList>
-                <TabsTrigger value="model">By model</TabsTrigger>
-                <TabsTrigger value="application">By application</TabsTrigger>
-                <TabsTrigger value="task">By task category</TabsTrigger>
+                <TabsTrigger value="model">{t("pages.byModel")}</TabsTrigger>
+                <TabsTrigger value="application">{t("pages.byApplication")}</TabsTrigger>
+                <TabsTrigger value="task">{t("pages.byTask")}</TabsTrigger>
               </TabsList>
               <TabsContent value="model">
                 <BreakdownList rows={report.byModel} />

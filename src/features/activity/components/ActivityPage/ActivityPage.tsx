@@ -16,6 +16,7 @@ import {
   useActivityPage,
 } from "@/features/activity/components/ActivityPage/useActivityPage";
 import type { ActivityEvent, ActivityKind } from "@/services/ai/ai.types";
+import { useT } from "@/shared/i18n";
 
 const KIND_TONE: Record<ActivityKind, StatusTone> = {
   Configuration: "info",
@@ -26,20 +27,21 @@ const KIND_TONE: Record<ActivityKind, StatusTone> = {
 };
 
 export function ActivityPage() {
+  const t = useT();
   const page = useActivityPage();
 
   return (
     <>
       <PageHeader
-        title="Activity"
-        description="Configuration changes, context edits and marketplace events recorded in this workspace."
+        title={t("pages.activityTitle")}
+        description={t("pages.activityDescription")}
       />
       <FilterToolbar
         search={
           <SearchInput
             value={page.search}
             onValueChange={page.setSearch}
-            placeholder="Search activity"
+            placeholder={t("pages.activitySearch")}
             className="w-72"
           />
         }
@@ -49,10 +51,10 @@ export function ActivityPage() {
             value={page.kind}
             onValueChange={value => page.setKind(value as ActivityKind | "all")}
             options={[
-              { value: "all", label: "All types" },
+              { value: "all", label: t("pages.allTypes") },
               ...ACTIVITY_KINDS.map(k => ({
                 value: k,
-                label: k,
+                label: t(`pages.kind${k}`),
               })),
             ]}
           />
@@ -66,30 +68,30 @@ export function ActivityPage() {
         loading={page.isLoading}
         error={page.error}
         onRetry={() => void page.refetch()}
-        emptyMessage="No activity matches the filters."
+        emptyMessage={t("pages.noActivity")}
         columns={[
           {
             id: "when",
-            header: "When",
+            header: t("pages.colWhen"),
             cell: e => <RelativeTime date={e.at} />,
           },
           {
             id: "type",
-            header: "Type",
-            cell: e => <StatusBadge label={e.kind} tone={KIND_TONE[e.kind]} />,
+            header: t("pages.colType"),
+            cell: e => <StatusBadge label={t(`pages.kind${e.kind}`)} tone={KIND_TONE[e.kind]} />,
           },
           {
             id: "action",
-            header: "Action",
+            header: t("pages.colAction"),
             cell: e => <span className="font-medium">{e.action}</span>,
           },
-          { id: "target", header: "Target", cell: e => e.target },
+          { id: "target", header: t("pages.colTarget"), cell: e => e.target },
           {
             id: "detail",
-            header: "Detail",
+            header: t("pages.colDetail"),
             cell: e => e.detail || "-",
           },
-          { id: "actor", header: "By", cell: e => e.actor },
+          { id: "actor", header: t("pages.colBy"), cell: e => e.actor },
         ]}
       />
     </>

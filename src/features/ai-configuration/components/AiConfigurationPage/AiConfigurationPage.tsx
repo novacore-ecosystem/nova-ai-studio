@@ -11,19 +11,21 @@ import {
 import { DefaultsPanel } from "@/features/ai-configuration/components/AiConfigurationPage/DefaultsPanel";
 import { ModelsPanel } from "@/features/ai-configuration/components/AiConfigurationPage/ModelsPanel";
 import { ProvidersPanel } from "@/features/ai-configuration/components/AiConfigurationPage/ProvidersPanel";
+import { useT } from "@/shared/i18n";
 
 export function AiConfigurationPage() {
+  const t = useT();
   return (
     <>
       <PageHeader
-        title="Providers & models"
-        description="Connect AI providers, pick the models your tenant may use and set the default configuration."
+        title={t("pages.cfgTitle")}
+        description={t("pages.cfgDescription")}
       />
       <Tabs defaultValue="providers" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="providers">Providers</TabsTrigger>
-          <TabsTrigger value="models">Models</TabsTrigger>
-          <TabsTrigger value="defaults">Default configuration</TabsTrigger>
+          <TabsTrigger value="providers">{t("pages.tabProviders")}</TabsTrigger>
+          <TabsTrigger value="models">{t("pages.tabModels")}</TabsTrigger>
+          <TabsTrigger value="defaults">{t("pages.tabDefaults")}</TabsTrigger>
         </TabsList>
         <TabsContent value="providers">
           <ProvidersPanel />

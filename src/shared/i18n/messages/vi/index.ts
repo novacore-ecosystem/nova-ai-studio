@@ -1,3 +1,4 @@
+import { pages } from "@/shared/i18n/messages/vi/pages";
 import { overview } from "@/shared/i18n/messages/vi/overview";
 import { playground } from "@/shared/i18n/messages/vi/playground";
 import { contexts } from "@/shared/i18n/messages/vi/contexts";
@@ -18,4 +19,5 @@ export const vi: Messages<typeof en> = {
   contexts,
   playground,
   overview,
+  pages,
 };

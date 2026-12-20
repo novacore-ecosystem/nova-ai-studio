@@ -8,9 +8,11 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { useActivityQuery } from "@/features/activity/api/activity.queries";
+import { useT } from "@/shared/i18n";
 
 /** Latest workspace events in a popover; no unread tracking in the prototype */
 export function ActivityBell() {
+  const t = useT();
   const { data } = useActivityQuery();
   const latest = (data ?? []).slice(0, 6);
 
@@ -21,7 +23,7 @@ export function ActivityBell() {
       trigger={
         <button
           type="button"
-          aria-label="Recent activity"
+          aria-label={t("pages.recentActivity")}
           className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           <Bell className="size-4" />
@@ -34,13 +36,13 @@ export function ActivityBell() {
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <p className="text-sm font-medium">Recent activity</p>
         <Link href="/activity" className="text-xs text-primary hover:underline">
-          View all
+          {t("pages.viewAll")}
         </Link>
       </div>
       <ul className="max-h-96 divide-y divide-border overflow-y-auto">
         {latest.length === 0 ? (
           <li className="px-4 py-6 text-center text-sm text-muted-foreground">
-            Nothing yet
+            {t("pages.nothingYet")}
           </li>
         ) : null}
         {latest.map(event => (

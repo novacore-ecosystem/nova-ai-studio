@@ -1,3 +1,4 @@
+import { pages } from "@/shared/i18n/messages/en/pages";
 import { overview } from "@/shared/i18n/messages/en/overview";
 import { playground } from "@/shared/i18n/messages/en/playground";
 import { contexts } from "@/shared/i18n/messages/en/contexts";
@@ -16,4 +17,5 @@ export const en = {
   contexts,
   playground,
   overview,
+  pages,
 } as const;
