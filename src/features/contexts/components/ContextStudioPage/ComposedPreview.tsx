@@ -7,6 +7,7 @@ import { Badge, Skeleton } from "@novacore-ecosystem/frontend-next-shadcn";
 import { useComposeQuery } from "@/features/contexts/api/contexts.queries";
 import type { ConfigurationDraftInput } from "@/services/ai/ai.types";
 import { formatTokens } from "@/shared/lib/format";
+import { useT } from "@/shared/i18n";
 
 interface ComposedPreviewProps {
   input: ConfigurationDraftInput;
@@ -25,6 +26,7 @@ function useDebounced<T>(value: T, ms: number): T {
 }
 
 export function ComposedPreview({ input }: ComposedPreviewProps) {
+  const t = useT();
   const debounced = useDebounced(input, 400);
   const query = useComposeQuery(debounced);
   const composed = query.data;
@@ -40,11 +42,13 @@ export function ComposedPreview({ input }: ComposedPreviewProps) {
       <div>
         <div className="mb-1 flex justify-between text-sm">
           <span>
-            {formatTokens(composed.totalTokens)} of{" "}
-            {formatTokens(composed.budget)} tokens
+            {t("contexts.tokensOf", {
+              used: formatTokens(composed.totalTokens),
+              budget: formatTokens(composed.budget),
+            })}
           </span>
           <span className="text-muted-foreground">
-            Estimate, about 4 characters per token
+            {t("contexts.estimate")}
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded bg-muted">
@@ -55,8 +59,7 @@ export function ComposedPreview({ input }: ComposedPreviewProps) {
         </div>
         {composed.truncated ? (
           <p className="mt-2 flex items-center gap-1.5 text-sm text-warning">
-            <AlertTriangle className="size-4" /> Some sources do not fit the
-            budget and are left out
+            <AlertTriangle className="size-4" /> {t("contexts.truncated")}
           </p>
         ) : null}
       </div>
@@ -64,7 +67,7 @@ export function ComposedPreview({ input }: ComposedPreviewProps) {
       <ul className="space-y-1.5">
         {composed.segments.length === 0 ? (
           <li className="text-sm text-muted-foreground">
-            The sources match no files yet.
+            {t("contexts.noFiles")}
           </li>
         ) : null}
         {composed.segments.map(segment => (
@@ -80,17 +83,17 @@ export function ComposedPreview({ input }: ComposedPreviewProps) {
             <span className="w-16 text-right text-xs text-muted-foreground">
               {formatTokens(segment.tokens)}
             </span>
-            {segment.included ? null : <Badge variant="secondary">Cut</Badge>}
+            {segment.included ? null : <Badge variant="secondary">{t("contexts.cut")}</Badge>}
           </li>
         ))}
       </ul>
 
       <details className="rounded-md border border-border">
         <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
-          Composed text
+          {t("contexts.composedText")}
         </summary>
         <pre className="max-h-80 overflow-auto whitespace-pre-wrap border-t border-border p-3 text-xs">
-          {composed.text || "Nothing composed yet"}
+          {composed.text || t("contexts.nothingComposed")}
         </pre>
       </details>
     </div>

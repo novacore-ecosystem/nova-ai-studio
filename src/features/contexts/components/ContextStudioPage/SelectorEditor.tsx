@@ -15,6 +15,7 @@ import {
   useTagsQuery,
 } from "@/features/knowledge/api/knowledge.queries";
 import type { ContextSelector, SelectorKind } from "@/services/ai/ai.types";
+import { useT } from "@/shared/i18n";
 
 interface SelectorEditorProps {
   value: ContextSelector[];
@@ -23,10 +24,10 @@ interface SelectorEditorProps {
 }
 
 const KINDS: { value: SelectorKind; label: string }[] = [
-  { value: "Folder", label: "Folder" },
-  { value: "File", label: "File" },
-  { value: "Category", label: "Category" },
-  { value: "Tag", label: "Tag" },
+  { value: "Folder", label: "contexts.kindFolder" },
+  { value: "File", label: "contexts.kindFile" },
+  { value: "Category", label: "contexts.kindCategory" },
+  { value: "Tag", label: "contexts.kindTag" },
 ];
 
 let counter = 0;
@@ -36,6 +37,7 @@ export function SelectorEditor({
   disabled,
   onChange,
 }: SelectorEditorProps) {
+  const t = useT();
   const folders = useFoldersQuery().data ?? [];
   const files = useAllFilesQuery().data ?? [];
   const categories = useCategoriesQuery().data ?? [];
@@ -62,11 +64,11 @@ export function SelectorEditor({
     switch (selector.kind) {
       case "Folder":
         return (
-          folders.find(f => f.id === selector.target)?.path ?? "Deleted folder"
+          folders.find(f => f.id === selector.target)?.path ?? t("contexts.deletedFolder")
         );
       case "File":
         return (
-          files.find(f => f.id === selector.target)?.name ?? "Deleted file"
+          files.find(f => f.id === selector.target)?.name ?? t("contexts.deletedFile")
         );
       case "Category":
         return (
@@ -96,13 +98,12 @@ export function SelectorEditor({
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Sources are read top to bottom. When the token budget runs out, later
-        sources are cut first.
+        {t("contexts.sourcesHint")}
       </p>
       <ul className="space-y-1.5">
         {value.length === 0 ? (
           <li className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
-            No sources yet. Add a folder, file, category or tag below.
+            {t("contexts.noSources")}
           </li>
         ) : null}
         {value.map((selector, index) => (
@@ -115,7 +116,7 @@ export function SelectorEditor({
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Move up"
+              aria-label={t("contexts.moveUp")}
               disabled={disabled || index === 0}
               onClick={() => move(index, -1)}
             >
@@ -124,7 +125,7 @@ export function SelectorEditor({
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Move down"
+              aria-label={t("contexts.moveDown")}
               disabled={disabled || index === value.length - 1}
               onClick={() => move(index, 1)}
             >
@@ -133,7 +134,7 @@ export function SelectorEditor({
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Remove source"
+              aria-label={t("contexts.removeSource")}
               disabled={disabled}
               onClick={() => onChange(value.filter(s => s.id !== selector.id))}
             >
@@ -151,18 +152,20 @@ export function SelectorEditor({
             setKind(next as SelectorKind);
             setTarget("");
           }}
-          options={KINDS}
+          options={KINDS.map(k => ({ ...k, label: t(k.label) }))}
         />
         <Select
           className="min-w-[14rem] flex-1"
           value={target}
           disabled={disabled}
-          placeholder={`Choose a ${kind.toLowerCase()}`}
+          placeholder={t("contexts.chooseKind", {
+            kind: t(KINDS.find(k => k.value === kind)?.label ?? "").toLowerCase(),
+          })}
           onValueChange={setTarget}
           options={options}
         />
         <Button size="sm" onClick={add} disabled={disabled || !target}>
-          <Plus className="size-4" /> Add
+          <Plus className="size-4" /> {t("contexts.add")}
         </Button>
       </div>
     </div>

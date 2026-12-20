@@ -20,6 +20,7 @@ import {
 import { ANY_FEATURE, type ContextConfiguration } from "@/services/ai/ai.types";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 interface AssignmentsPanelProps {
   configuration: ContextConfiguration;
@@ -30,6 +31,7 @@ export function AssignmentsPanel({
   configuration,
   canManage,
 }: AssignmentsPanelProps) {
+  const t = useT();
   const toast = useToast();
   const applications = useApplicationsQuery().data ?? [];
   const assignments = useAssignmentsQuery().data ?? [];
@@ -53,7 +55,7 @@ export function AssignmentsPanel({
   const nameOf = (appKey: string, featureKey: string) => {
     const a = applications.find(x => x.key === appKey);
     const f = a?.features.find(x => x.key === featureKey);
-    return `${a?.name ?? appKey} / ${featureKey === ANY_FEATURE ? "all features" : (f?.name ?? featureKey)}`;
+    return `${a?.name ?? appKey} / ${featureKey === ANY_FEATURE ? t("contexts.allFeaturesLower") : (f?.name ?? featureKey)}`;
   };
 
   const run = async (action: () => Promise<unknown>, done: string) => {
@@ -61,20 +63,19 @@ export function AssignmentsPanel({
       await action();
       toast.success(done);
     } catch (error) {
-      toast.error("Could not update", errorMessage(error));
+      toast.error(t("contexts.assignError"), errorMessage(error));
     }
   };
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        A context only reaches an application once it is assigned and switched
-        on. New assignments start off so you can review them first.
+        {t("contexts.assignHint")}
       </p>
       <ul className="space-y-1.5">
         {mine.length === 0 ? (
           <li className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
-            Not assigned to any application.
+            {t("contexts.notAssigned")}
           </li>
         ) : null}
         {mine.map(a => (
@@ -86,10 +87,10 @@ export function AssignmentsPanel({
               {nameOf(a.application, a.feature)}
             </span>
             <Badge variant={a.isActive ? "default" : "outline"}>
-              {a.isActive ? "Active" : "Off"}
+              {a.isActive ? "Active" : t("contexts.off")}
             </Badge>
             <Switch
-              aria-label="Active"
+              aria-label={t("contexts.active")}
               checked={a.isActive}
               disabled={!canManage || (configuration.archived && !a.isActive)}
               onCheckedChange={isActive =>
@@ -100,17 +101,17 @@ export function AssignmentsPanel({
                       isActive,
                     }),
                   isActive
-                    ? "Assignment switched on"
-                    : "Assignment switched off")
+                    ? t("contexts.switchedOn")
+                    : t("contexts.switchedOff"))
               }
             />
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Remove assignment"
+              aria-label={t("contexts.removeAssignment")}
               disabled={!canManage}
               onClick={() =>
-                run(() => remove.mutateAsync(a.id), "Assignment removed")
+                run(() => remove.mutateAsync(a.id), t("contexts.removed"))
               }
             >
               <Trash2 className="size-4" />
@@ -125,7 +126,7 @@ export function AssignmentsPanel({
             <Select
               className="w-48"
               value={application}
-              placeholder="Application"
+              placeholder={t("contexts.application")}
               onValueChange={value => {
                 setApplication(value);
                 setFeature(ANY_FEATURE);
@@ -141,7 +142,7 @@ export function AssignmentsPanel({
               disabled={!app}
               onValueChange={setFeature}
               options={[
-                { value: ANY_FEATURE, label: "All features" },
+                { value: ANY_FEATURE, label: t("contexts.allFeatures") },
                 ...(app?.features ?? []).map(f => ({
                   value: f.key,
                   label: f.name,
@@ -161,15 +162,15 @@ export function AssignmentsPanel({
                       maxTokens: null,
                       isActive: false,
                     }),
-                  "Assigned, switched off until you turn it on")
+                  t("contexts.assignedOff"))
               }
             >
-              <Plus className="size-4" /> Assign
+              <Plus className="size-4" /> {t("contexts.assign")}
             </Button>
           </div>
           {replaced ? (
             <p className="text-xs text-warning">
-              This replaces &quot;{replaced.name}&quot; for that feature.
+              {t("contexts.replaces", { name: replaced.name })}
             </p>
           ) : null}
         </div>

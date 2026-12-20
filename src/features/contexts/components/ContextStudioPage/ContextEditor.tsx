@@ -25,6 +25,7 @@ import { SelectorEditor } from "@/features/contexts/components/ContextStudioPage
 import type { ContextConfiguration } from "@/services/ai/ai.types";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 interface ContextEditorProps {
   configuration: ContextConfiguration;
@@ -37,6 +38,7 @@ export function ContextEditor({
   canManage,
   onSelect,
 }: ContextEditorProps) {
+  const t = useT();
   const toast = useToast();
   const update = useUpdateConfigurationMutation();
   const archive = useArchiveConfigurationMutation();
@@ -85,7 +87,7 @@ export function ContextEditor({
       await action();
       toast.success(done);
     } catch (error) {
-      toast.error("Something went wrong", errorMessage(error));
+      toast.error(t("contexts.error"), errorMessage(error));
     }
   };
 
@@ -102,7 +104,7 @@ export function ContextEditor({
             maxTokens: draft.maxTokens,
           },
         }),
-      "Context saved as a new version");
+      t("contexts.savedVersion"));
 
   return (
     <div className="space-y-4">
@@ -110,15 +112,15 @@ export function ContextEditor({
         <h2 className="text-lg font-semibold">{configuration.name}</h2>
         <Badge variant="outline">v{configuration.version}</Badge>
         {configuration.archived ? (
-          <Badge variant="secondary">Archived</Badge>
+          <Badge variant="secondary">{t("contexts.archivedBadge")}</Badge>
         ) : null}
         {configuration.sourcePackage ? (
-          <Badge variant="secondary">From {configuration.sourcePackage}</Badge>
+          <Badge variant="secondary">{t("contexts.from", { name: configuration.sourcePackage })}</Badge>
         ) : null}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" asChild>
             <Link href={`/playground?context=${configuration.id}`}>
-              <TestTube2 className="size-4" /> Test in Playground
+              <TestTube2 className="size-4" /> {t("contexts.playground")}
             </Link>
           </Button>
           <Button
@@ -128,14 +130,14 @@ export function ContextEditor({
             onClick={async () => {
               try {
                 const copy = await duplicate.mutateAsync(configuration.id);
-                toast.success(`Created ${copy.name}`);
+                toast.success(t("contexts.created", { name: copy.name }));
                 onSelect(copy.id);
               } catch (error) {
-                toast.error("Could not duplicate", errorMessage(error));
+                toast.error(t("contexts.duplicateFailed"), errorMessage(error));
               }
             }}
           >
-            <Copy className="size-4" /> Duplicate
+            <Copy className="size-4" /> {t("contexts.duplicate")}
           </Button>
           <Button
             variant="outline"
@@ -149,17 +151,17 @@ export function ContextEditor({
                     archived: !configuration.archived,
                   }),
                 configuration.archived
-                  ? "Context restored"
-                  : "Context archived")
+                  ? t("contexts.restored")
+                  : t("contexts.archived"))
             }
           >
             {configuration.archived ? (
               <>
-                <ArchiveRestore className="size-4" /> Restore
+                <ArchiveRestore className="size-4" /> {t("contexts.restore")}
               </>
             ) : (
               <>
-                <Archive className="size-4" /> Archive
+                <Archive className="size-4" /> {t("contexts.archive")}
               </>
             )}
           </Button>
@@ -168,15 +170,15 @@ export function ContextEditor({
 
       <Tabs defaultValue="instructions">
         <TabsList>
-          <TabsTrigger value="instructions">Instructions</TabsTrigger>
-          <TabsTrigger value="sources">Sources</TabsTrigger>
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-          <TabsTrigger value="assignments">Assignments</TabsTrigger>
+          <TabsTrigger value="instructions">{t("contexts.tabInstructions")}</TabsTrigger>
+          <TabsTrigger value="sources">{t("contexts.tabSources")}</TabsTrigger>
+          <TabsTrigger value="preview">{t("contexts.tabPreview")}</TabsTrigger>
+          <TabsTrigger value="assignments">{t("contexts.tabAssignments")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="instructions" className="space-y-3">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium">Description</span>
+            <span className="font-medium">{t("contexts.description")}</span>
             <Input
               value={description}
               disabled={readOnly}
@@ -184,28 +186,28 @@ export function ContextEditor({
             />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium">Instructions</span>
+            <span className="font-medium">{t("contexts.tabInstructions")}</span>
             <Textarea
               rows={10}
               value={instructions}
               disabled={readOnly}
               onChange={event => setInstructions(event.target.value)}
-              placeholder="Tell the model how to use this context"
+              placeholder={t("contexts.instructionsPlaceholder")}
             />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium">Token budget</span>
+            <span className="font-medium">{t("contexts.tokenBudget")}</span>
             <Input
               inputMode="numeric"
               className="w-40"
-              placeholder="Default"
+              placeholder={t("contexts.default")}
               value={budget}
               disabled={readOnly}
               onChange={event => setBudget(event.target.value)}
             />
             {budgetInvalid ? (
               <span className="text-xs text-destructive">
-                Enter a whole number of at least 100, or leave empty
+                {t("contexts.budgetInvalid")}
               </span>
             ) : null}
           </label>
@@ -237,7 +239,7 @@ export function ContextEditor({
             onClick={save}
             disabled={!dirty || budgetInvalid || update.isPending}
           >
-            {update.isPending ? "Saving..." : "Save changes"}
+            {update.isPending ? t("contexts.saving") : t("contexts.save")}
           </Button>
           {dirty ? (
             <Button
@@ -253,16 +255,16 @@ export function ContextEditor({
                 );
               }}
             >
-              Revert
+              {t("contexts.revert")}
             </Button>
           ) : null}
           {dirty ? (
-            <span className="text-xs text-warning">Unsaved changes</span>
+            <span className="text-xs text-warning">{t("contexts.unsaved")}</span>
           ) : null}
         </div>
       ) : configuration.archived ? (
         <p className="text-sm text-muted-foreground">
-          Archived contexts are read-only. Restore it to edit or activate.
+          {t("contexts.archivedReadOnly")}
         </p>
       ) : null}
     </div>

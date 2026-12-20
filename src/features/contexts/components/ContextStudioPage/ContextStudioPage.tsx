@@ -23,8 +23,10 @@ import { useCan } from "@/shared/auth";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 import { InlineRename } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 export function ContextStudioPage() {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -48,7 +50,7 @@ export function ContextStudioPage() {
   const createNew = async () => {
     try {
       const created = await create.mutateAsync({
-        name: "New context",
+        name: t("contexts.newContext"),
         description: "",
         instructions: "",
         selectors: [],
@@ -57,7 +59,7 @@ export function ContextStudioPage() {
       select(created.id);
       setRenamingId(created.id);
     } catch (error) {
-      toast.error("Could not create the context", errorMessage(error));
+      toast.error(t("contexts.createFailed"), errorMessage(error));
     }
   };
 
@@ -75,8 +77,8 @@ export function ContextStudioPage() {
   return (
     <>
       <PageHeader
-        title="Context Studio"
-        description="Combine files and instructions into contexts, preview what the model receives, then assign them to applications."
+        title={t("contexts.title")}
+        description={t("contexts.pageDescription")}
         actions={
           <Button
             size="sm"
@@ -100,7 +102,7 @@ export function ContextStudioPage() {
                 checked={showArchived}
                 onChange={event => setShowArchived(event.target.checked)}
               />
-              Show archived
+              {t("contexts.showArchived")}
             </label>
             <ul className="space-y-1.5">
               {visible.map(config => (
@@ -135,7 +137,7 @@ export function ContextStudioPage() {
                         className="block truncate font-medium"
                       />
                       <span className="block truncate text-xs text-muted-foreground">
-                        {config.description || "No description"}
+                        {config.description || t("contexts.noDescription")}
                       </span>
                     </button>
                     {config.archived ? (
@@ -146,10 +148,10 @@ export function ContextStudioPage() {
               ))}
             </ul>
             {visible.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No contexts yet</p>
+              <p className="text-sm text-muted-foreground">{t("contexts.noContexts")}</p>
             ) : null}
             <p className="text-xs text-muted-foreground">
-              Double-click a name to rename it.
+              {t("contexts.renameHint")}
             </p>
           </aside>
           <section className="min-w-0">
@@ -162,8 +164,8 @@ export function ContextStudioPage() {
               />
             ) : (
               <EmptyState
-                title="Select or create a context"
-                description="A context is a named set of instructions and sources the AI can use."
+                title={t("contexts.emptyTitle")}
+                description={t("contexts.emptyDescription")}
               />
             )}
           </section>
