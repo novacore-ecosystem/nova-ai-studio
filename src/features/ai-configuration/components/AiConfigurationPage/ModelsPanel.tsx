@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import {
   Badge,
   DataTable,
@@ -12,41 +11,25 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { TIER_TONE } from "@/features/ai-configuration/ai-labels";
-import {
-  useModelEnabledMutation,
-  useModelsQuery,
-  useProvidersQuery,
-} from "@/features/ai-configuration/api/ai-configuration.queries";
 import type { ModelDefinition } from "@/services/ai/ai.types";
-import { useCan } from "@/shared/auth";
-import { Permissions } from "@/shared/authorization/permissions";
 import { formatCompact, formatMoney } from "@/shared/lib/format";
 import { useT } from "@/shared/i18n";
+import { useModelsPanel } from "./useModelsPanel";
 
 export function ModelsPanel() {
   const t = useT();
-  const canManage = useCan()(Permissions.Model.Manage);
-  const models = useModelsQuery();
-  const providers = useProvidersQuery();
-  const toggle = useModelEnabledMutation();
-  const [search, setSearch] = useState("");
-  const [provider, setProvider] = useState("all");
-
-  const rows = useMemo(
-    () => {
-      const term = search.trim().toLowerCase();
-      return (models.data ?? []).filter(
-        m =>
-          (provider === "all" || m.provider === provider) &&
-        (!term ||
-          m.displayName.toLowerCase().includes(term) ||
-          m.model.toLowerCase().includes(term)),
-      );
-    },
-    [models.data, search, provider]);
-
-  const providerName = (key: string) =>
-    providers.data?.find(p => p.key === key)?.name ?? key;
+  const {
+    canManage,
+    models,
+    providers,
+    toggle,
+    search,
+    setSearch,
+    provider,
+    setProvider,
+    rows,
+    providerName,
+  } = useModelsPanel();
 
   return (
     <div className="space-y-4">

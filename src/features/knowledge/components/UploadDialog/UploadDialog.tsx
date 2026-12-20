@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, RotateCw, UploadCloud, XCircle } from "lucide-react";
 import {
   Button,
@@ -12,27 +11,16 @@ import {
   DialogTitle,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import { useUploadMutation } from "@/features/knowledge/api/knowledge.queries";
 import {
   FolderPicker,
   folderPathLabel,
 } from "@/features/knowledge/components/FolderPicker";
 import type { FolderNode } from "@/services/storage/storage.types";
 import { useT } from "@/shared/i18n";
-import { errorMessage } from "@/shared/lib/error-message";
 import { formatBytes } from "@/shared/lib/format";
+import { useUploadDialog } from "./useUploadDialog";
 
-type ItemStatus = "queued" | "uploading" | "done" | "failed";
-
-interface QueueItem {
-  id: number;
-  file: File;
-  status: ItemStatus;
-  percent: number;
-  error: string;
-}
-
-interface UploadDialogProps {
+export interface UploadDialogProps {
   open: boolean;
   folders: FolderNode[];
   defaultFolderId: string | null;
@@ -40,91 +28,23 @@ interface UploadDialogProps {
   onClose: () => void;
 }
 
-const TEXT_EXTENSIONS = /\.(md|txt|json|csv|yaml|yml|xml|html)$/i;
-let counter = 0;
-
-async function readText(file: File): Promise<string | null> {
-  const isText =
-    file.type.startsWith("text/") || TEXT_EXTENSIONS.test(file.name);
-  if (!isText || file.size > 1_000_000) return null;
-
-  return file.text();
-}
-
-export function UploadDialog({
-  open,
-  folders,
-  defaultFolderId,
-  initialFiles,
-  onClose,
-}: UploadDialogProps) {
+export function UploadDialog(props: UploadDialogProps) {
   const t = useT();
-  const upload = useUploadMutation();
-  const input = useRef<HTMLInputElement>(null);
-  const [folderId, setFolderId] = useState<string | null>(defaultFolderId);
-  const [queue, setQueue] = useState<QueueItem[]>([]);
-  const [dragging, setDragging] = useState(false);
-  const [running, setRunning] = useState(false);
-
-  const patch = (id: number, change: Partial<QueueItem>) =>
-    setQueue(list => list.map(i => (i.id === id ? { ...i, ...change } : i)));
-
-  const addFiles = (files: File[]) => {
-    setQueue(list => [
-      ...list,
-      ...files.map(file => ({
-        id: ++counter,
-        file,
-        status: "queued" as const,
-        percent: 0,
-        error: "",
-      })),
-    ]);
-  };
-
-  useEffect(
-    () => {
-      if (!open) return;
-
-      setFolderId(defaultFolderId);
-      setQueue([]);
-      if (initialFiles.length) addFiles(initialFiles);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [open]);
-
-  const send = async (item: QueueItem) => {
-    patch(item.id, { status: "uploading", percent: 0, error: "" });
-    try {
-      await upload.mutateAsync({
-        request: {
-          folderId,
-          name: item.file.name,
-          sizeBytes: item.file.size,
-          contentType: item.file.type || "application/octet-stream",
-          content: await readText(item.file),
-        },
-        onProgress: ({ percent }) => patch(item.id, { percent }),
-      });
-      patch(item.id, { status: "done", percent: 100 });
-    } catch (error) {
-      patch(item.id, { status: "failed", error: errorMessage(error) });
-    }
-  };
-
-  const start = async () => {
-    setRunning(true);
-    for (const item of queue.filter(
-      i => i.status === "queued" || i.status === "failed",
-    ))
-      await send(item);
-    setRunning(false);
-  };
-
-  const pending = queue.filter(
-    i => i.status === "queued" || i.status === "failed",
-  );
-  const allDone = queue.length > 0 && queue.every(i => i.status === "done");
+  const { open, folders, onClose } = props;
+  const {
+    input,
+    folderId,
+    setFolderId,
+    queue,
+    dragging,
+    setDragging,
+    running,
+    addFiles,
+    send,
+    start,
+    pending,
+    allDone,
+  } = useUploadDialog(props);
 
   return (
     <Dialog open={open} onOpenChange={value => !value && !running && onClose()}>
@@ -132,9 +52,7 @@ export function UploadDialog({
         <DialogHeader>
           <DialogTitle>{t("knowledge.dialogs.uploadTitle")}</DialogTitle>
           <DialogDescription>
-            {t(
-"knowledge.dialogs.uploadingTo",
-{
+            {t("knowledge.dialogs.uploadingTo", {
               path: folderPathLabel(folders, folderId, t),
             })}
           </DialogDescription>
@@ -208,9 +126,7 @@ export function UploadDialog({
                   {item.status === "failed" ? (
                     <button
                       type="button"
-                      aria-label={t(
-"knowledge.dialogs.retry",
-{
+                      aria-label={t("knowledge.dialogs.retry", {
                         name: item.file.name,
                       })}
                       onClick={() => send(item)}

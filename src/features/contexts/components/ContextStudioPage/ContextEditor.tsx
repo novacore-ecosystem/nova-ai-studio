@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Archive, ArchiveRestore, Copy, TestTube2 } from "lucide-react";
 import {
@@ -14,97 +13,43 @@ import {
   Textarea,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import {
-  useArchiveConfigurationMutation,
-  useDuplicateConfigurationMutation,
-  useUpdateConfigurationMutation,
-} from "@/features/contexts/api/contexts.queries";
 import { AssignmentsPanel } from "@/features/contexts/components/ContextStudioPage/AssignmentsPanel";
 import { ComposedPreview } from "@/features/contexts/components/ContextStudioPage/ComposedPreview";
 import { SelectorEditor } from "@/features/contexts/components/ContextStudioPage/SelectorEditor";
 import type { ContextConfiguration } from "@/services/ai/ai.types";
 import { errorMessage } from "@/shared/lib/error-message";
-import { useToast } from "@/shared/toast";
 import { useT } from "@/shared/i18n";
+import { useContextEditor } from "./useContextEditor";
 
-interface ContextEditorProps {
+export interface ContextEditorProps {
   configuration: ContextConfiguration;
   canManage: boolean;
   onSelect: (id: string) => void;
 }
 
-export function ContextEditor({
-  configuration,
-  canManage,
-  onSelect,
-}: ContextEditorProps) {
+export function ContextEditor(props: ContextEditorProps) {
   const t = useT();
-  const toast = useToast();
-  const update = useUpdateConfigurationMutation();
-  const archive = useArchiveConfigurationMutation();
-  const duplicate = useDuplicateConfigurationMutation();
-  const readOnly = !canManage || configuration.archived;
-
-  const [description, setDescription] = useState(configuration.description);
-  const [instructions, setInstructions] = useState(configuration.instructions);
-  const [selectors, setSelectors] = useState(configuration.selectors);
-  const [budget, setBudget] = useState(
-    configuration.maxTokens ? String(configuration.maxTokens) : "",
-  );
-
-  // Draft restarts whenever another context or a newer saved version is shown
-  useEffect(
-    () => {
-      setDescription(configuration.description);
-      setInstructions(configuration.instructions);
-      setSelectors(configuration.selectors);
-      setBudget(configuration.maxTokens ? String(configuration.maxTokens) : "");
-    },
-    [configuration]);
-
-  const maxTokens = budget.trim() ? Number(budget) : null;
-  const budgetInvalid =
-    maxTokens !== null && (!Number.isInteger(maxTokens) || maxTokens < 100);
-
-  const dirty = useMemo(
-    () =>
-      description !== configuration.description ||
-      instructions !== configuration.instructions ||
-      maxTokens !== configuration.maxTokens ||
-      JSON.stringify(selectors) !== JSON.stringify(configuration.selectors),
-    [description, instructions, maxTokens, selectors, configuration]);
-
-  const draft = useMemo(
-    () => ({
-      instructions,
-      selectors,
-      maxTokens: budgetInvalid ? null : maxTokens,
-    }),
-    [instructions, selectors, maxTokens, budgetInvalid]);
-
-  const run = async (action: () => Promise<unknown>, done: string) => {
-    try {
-      await action();
-      toast.success(done);
-    } catch (error) {
-      toast.error(t("contexts.error"), errorMessage(error));
-    }
-  };
-
-  const save = () =>
-    run(
-      () =>
-        update.mutateAsync({
-          id: configuration.id,
-          request: {
-            name: configuration.name,
-            description,
-            instructions,
-            selectors,
-            maxTokens: draft.maxTokens,
-          },
-        }),
-      t("contexts.savedVersion"));
+  const { configuration, canManage, onSelect } = props;
+  const {
+    toast,
+    update,
+    archive,
+    duplicate,
+    readOnly,
+    description,
+    setDescription,
+    instructions,
+    setInstructions,
+    selectors,
+    setSelectors,
+    budget,
+    setBudget,
+    budgetInvalid,
+    dirty,
+    draft,
+    run,
+    save,
+  } = useContextEditor(props);
 
   return (
     <div className="space-y-4">
@@ -154,7 +99,8 @@ export function ContextEditor({
                   }),
                 configuration.archived
                   ? t("contexts.restored")
-                  : t("contexts.archived"))
+                  : t("contexts.archived"),
+              )
             }
           >
             {configuration.archived ? (

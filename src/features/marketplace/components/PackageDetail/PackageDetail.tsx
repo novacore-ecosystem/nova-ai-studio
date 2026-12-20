@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Download, FileText, Send } from "lucide-react";
 import {
@@ -11,60 +10,31 @@ import {
   Textarea,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import {
-  useImportMutation,
-  useImportsQuery,
-  useRequestAccessMutation,
-  useRequestsQuery,
-} from "@/features/marketplace/api/marketplace.queries";
 import type { MarketplacePackage } from "@/services/ai/ai.types";
-import { useCan, useSessionUser } from "@/shared/auth";
-import { Permissions } from "@/shared/authorization/permissions";
-import { errorMessage } from "@/shared/lib/error-message";
 import { formatBytes, formatTokens } from "@/shared/lib/format";
-import { useToast } from "@/shared/toast";
 import { SampleDataBadge } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
+import { usePackageDetail } from "./usePackageDetail";
 
-export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
+export function PackageDetail(props: { pkg: MarketplacePackage }) {
   const t = useT();
-  const toast = useToast();
-  const user = useSessionUser();
-  const can = useCan();
-  const requests = useRequestsQuery().data ?? [];
-  const imports = useImportsQuery().data ?? [];
-  const requestAccess = useRequestAccessMutation();
-  const importPackage = useImportMutation();
-  const [version, setVersion] = useState(pkg.latestVersion);
-  const [message, setMessage] = useState("");
-
-  useEffect(() => setVersion(pkg.latestVersion), [pkg.id, pkg.latestVersion]);
-
-  const selected =
-    pkg.versions.find(v => v.version === version) ?? pkg.versions.at(-1)!;
-  const own = pkg.publisherTenantId === user.tenant.id;
-  const mine = requests.find(
-    r =>
-      r.packageId === pkg.id &&
-      r.requesterTenantId === user.tenant.id &&
-      (r.status === "Pending" || r.status === "Approved"),
-  );
-  const allowed =
-    own || pkg.accessMode === "Open" || mine?.status === "Approved";
-  const imported = imports.some(
-    i => i.packageId === pkg.id && i.version === version,
-  );
-  const withdrawn = pkg.status === "Withdrawn";
-  const canImport = can(Permissions.Context.Manage);
-
-  const run = async (action: () => Promise<unknown>, done: string) => {
-    try {
-      await action();
-      toast.success(done);
-    } catch (error) {
-      toast.error(t("market.error"), errorMessage(error));
-    }
-  };
+  const { pkg } = props;
+  const {
+    requestAccess,
+    importPackage,
+    version,
+    setVersion,
+    message,
+    setMessage,
+    selected,
+    own,
+    mine,
+    allowed,
+    imported,
+    withdrawn,
+    canImport,
+    run,
+  } = usePackageDetail(props);
 
   return (
     <div className="space-y-5 p-4 text-sm">
@@ -101,9 +71,7 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
         </dd>
         <dt className="text-muted-foreground">{t("market.needsStudio")}</dt>
         <dd>
-          {t(
-"market.needsStudioValue",
-{
+          {t("market.needsStudioValue", {
             version: pkg.compatibility.minStudioVersion,
           })}
         </dd>
@@ -136,9 +104,7 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
           <p className="text-muted-foreground">{selected.notes}</p>
         ) : null}
         <p className="text-xs text-muted-foreground">
-          {t(
-"market.contentsSummary",
-{
+          {t("market.contentsSummary", {
             count: selected.manifest.files.length,
             size: formatBytes(selected.manifest.totalBytes),
             tokens: formatTokens(selected.manifest.totalTokens),
@@ -191,7 +157,8 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
                     packageId: pkg.id,
                     version,
                   }),
-                t("market.importedDone", { version }))
+                t("market.importedDone", { version }),
+              )
             }
           >
             <Download className="size-4" />
@@ -226,7 +193,8 @@ export function PackageDetail({ pkg }: { pkg: MarketplacePackage }) {
                       version,
                       message,
                     }),
-                  t("market.accessRequested"))
+                  t("market.accessRequested"),
+                )
               }
             >
               <Send className="size-4" /> {t("market.requestAccess")}

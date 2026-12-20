@@ -1,15 +1,14 @@
 "use client";
 
-import { memo, useMemo, useState, type DragEvent } from "react";
+import { memo, useState, type DragEvent } from "react";
 import { ChevronRight, Folder, FolderOpen, Home } from "lucide-react";
-import { usePersistentState } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { useT } from "@/shared/i18n";
-
 import { DRAG_MIME } from "@/features/knowledge/knowledge.types";
 import type { FolderNode } from "@/services/storage/storage.types";
+import { useFolderTree } from "./useFolderTree";
 
-interface FolderTreeProps {
+export interface FolderTreeProps {
   folders: FolderNode[];
   currentId: string | null;
   onNavigate: (folderId: string | null) => void;
@@ -29,7 +28,6 @@ function acceptsDrop(event: DragEvent): boolean {
   return event.dataTransfer.types.includes(DRAG_MIME);
 }
 
-/** Row of one folder; children render only while expanded (lazy by expansion) */
 const TreeNode = memo(function TreeNode(props: NodeProps) {
   const t = useT();
   const {
@@ -118,51 +116,18 @@ const TreeNode = memo(function TreeNode(props: NodeProps) {
   );
 });
 
-/** Folder navigation; expanded state persists and survives structure changes */
 export function FolderTree(props: FolderTreeProps) {
   const t = useT();
-  const { folders, currentId, onNavigate, onDropEntries } = props;
-  const [expanded, setExpanded] = usePersistentState<Record<string, boolean>>(
-    "nova-ai-studio.knowledge.expanded",
-    {});
-  const [rootOver, setRootOver] = useState(false);
-
-  const children = useMemo(
-    () => {
-      const map = new Map<string | null, FolderNode[]>();
-      for (const folder of folders) {
-        const list = map.get(folder.parentId) ?? [];
-        list.push(folder);
-        map.set(folder.parentId, list);
-      }
-      for (const list of map.values())
-        list.sort((a, b) => a.name.localeCompare(b.name));
-      return map;
-    },
-    [folders]);
-
-  const toggle = (id: string) =>
-    setExpanded(prev => ({ ...prev, [id]: !prev[id] }));
-
-  // A selected folder is always visible: its ancestors open when it becomes current
-  const ancestorsOpen = useMemo(
-    () => {
-      const open: Record<string, boolean> = {};
-      let cursor = folders.find(f => f.id === currentId);
-      while (cursor?.parentId) {
-        open[cursor.parentId] = true;
-        cursor = folders.find(f => f.id === cursor!.parentId);
-      }
-      return open;
-    },
-    [folders, currentId]);
-  const effective = {
-    ...ancestorsOpen,
-    ...expanded,
-    ...Object.fromEntries(
-      Object.keys(ancestorsOpen).map(k => [k, expanded[k] ?? true]),
-    ),
-  };
+  const {
+    currentId,
+    onNavigate,
+    onDropEntries,
+    rootOver,
+    setRootOver,
+    children,
+    toggle,
+    effective,
+  } = useFolderTree(props);
 
   return (
     <nav aria-label={t("knowledge.dialogs.foldersNav")} className="space-y-1">
