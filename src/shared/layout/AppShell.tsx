@@ -21,35 +21,11 @@ import {
 import { authService } from "@/features/auth";
 import { useSessionUser } from "@/shared/auth";
 import { buildBreadcrumb, buildNavigation } from "@/shared/layout/navigation";
+import { SUITE_APPS } from "@/shared/layout/suite-apps";
 import { useSidebarPreferences } from "@/shared/layout/useSidebarPreferences";
 import { useToast } from "@/shared/toast";
 import { useThemeMode } from "@/shared/theme";
 import { resetDb } from "@/services/mock/mock-db";
-
-const APPLICATIONS: ApplicationDefinition[] = [
-  {
-    id: "ai-studio",
-    name: "Nova AI Studio",
-    shortName: "AI Studio",
-    description: "Models, knowledge and contexts",
-    icon: <Sparkles className="size-4" />,
-    href: "/",
-  },
-  {
-    id: "console",
-    name: "Nova Console",
-    shortName: "Console",
-    description: "Platform administration",
-    href: process.env.NEXT_PUBLIC_CONSOLE_URL ?? "http://localhost:3001",
-  },
-  {
-    id: "wcm",
-    name: "Nova WCM",
-    shortName: "WCM",
-    description: "Web content management",
-    href: process.env.NEXT_PUBLIC_WCM_URL ?? "http://localhost:3002",
-  },
-];
 
 function ShellLogo() {
   const { sidebarCollapsed } = useAdminLayout();
@@ -183,7 +159,7 @@ export function AppShell({ children, notifications }: AppShellProps) {
     <AdminHeader
       applicationSwitcher={
         <ApplicationSwitcher
-          applications={APPLICATIONS}
+          applications={SUITE_APPS}
           currentId="ai-studio"
           onSelect={openApplication}
           label="NovaCore applications"
