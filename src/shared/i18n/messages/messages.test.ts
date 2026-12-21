@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { en } from "@/shared/i18n/messages/en";
-import { vi } from "@/shared/i18n/messages/vi";
+import { en } from "./en";
+import { vi } from "./vi";
 
 function flatten(node: object, prefix = ""): Record<string, string> {
   return Object.entries(node).reduce<Record<string, string>>(

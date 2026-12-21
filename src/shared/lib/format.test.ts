@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatBytes, formatMoney, pluralize } from "@/shared/lib/format";
+import { formatBytes, formatMoney, pluralize } from "./format";
 
 describe(
   "formatBytes",

@@ -22,7 +22,7 @@ import type {
   ResourceFile,
 } from "@/services/storage/storage.types";
 import type { TenantInfo } from "@/services/shared.types";
-import { createSeed } from "@/services/mock/seed";
+import { createSeed } from "./seed";
 
 export interface StoredVersion {
   meta: FileVersion;

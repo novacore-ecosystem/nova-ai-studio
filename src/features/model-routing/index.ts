@@ -1,1 +1,1 @@
-export { ModelRoutingPage } from "@/features/model-routing/components/ModelRoutingPage";
+export { ModelRoutingPage } from "./components/model-routing-page";

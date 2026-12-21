@@ -1,1 +1,1 @@
-export { ContextStudioPage } from "@/features/contexts/components/ContextStudioPage";
+export { ContextStudioPage } from "./components/context-studio-page";

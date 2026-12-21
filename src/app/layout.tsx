@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "@novacore-ecosystem/frontend-next-shadcn/styles.css";
-import "@/app/globals.css";
-import { Providers } from "@/app/providers";
+import "./globals.css";
+import { Providers } from "./providers";
 import { THEME_INIT_SCRIPT } from "@/shared/theme";
 
 export const metadata: Metadata = {

@@ -6,7 +6,7 @@ import {
   hasAnyPermission,
 } from "@novacore-ecosystem/frontend-foundation";
 
-import { useSessionUser } from "@/shared/auth/SessionProvider";
+import { useSessionUser } from "./session-provider";
 
 /** Reports whether the signed-in user holds a permission; UI hint only, the backend enforces */
 export function useCan() {

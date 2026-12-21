@@ -4,7 +4,7 @@ import type {
   ResourceFile,
 } from "@/services/storage/storage.types";
 import { estimateTokens, fileKindOf } from "@/services/mock/helpers";
-import { buildConfigurations } from "@/services/mock/seed/configurations.seed";
+import { buildConfigurations } from "./configurations.seed";
 import {
   seedApplications,
   seedCategories,
@@ -12,11 +12,11 @@ import {
   seedPackageCategories,
   seedProfiles,
   seedProviders,
-} from "@/services/mock/seed/catalog.seed";
-import { SEED_CONTENT } from "@/services/mock/seed/file-content.seed";
-import { buildPackages } from "@/services/mock/seed/packages.seed";
-import { buildRequests } from "@/services/mock/seed/requests.seed";
-import { ago, TENANT_ID, TENANT_NAME } from "@/services/mock/seed/time";
+} from "./catalog.seed";
+import { SEED_CONTENT } from "./file-content.seed";
+import { buildPackages } from "./packages.seed";
+import { buildRequests } from "./requests.seed";
+import { ago, TENANT_ID, TENANT_NAME } from "./time";
 
 interface FolderSeed {
   id: string;

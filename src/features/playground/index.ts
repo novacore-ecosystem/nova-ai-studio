@@ -1,1 +1,1 @@
-export { PlaygroundPage } from "@/features/playground/components/PlaygroundPage";
+export { PlaygroundPage } from "./components/playground-page";

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resetDb } from "@/services/mock/mock-db";
+import { resetDb } from "./mock-db";
 import { mockContextService } from "@/services/ai/mock/mock-context.service";
 import { mockMarketplaceService } from "@/services/ai/mock/mock-marketplace.service";
 import { mockStorageService as storage } from "@/services/storage/mock/mock-storage.service";

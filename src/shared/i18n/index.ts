@@ -1,2 +1,2 @@
-export { useT, type Translator } from "@/shared/i18n/useT";
-export { useLocalePreference } from "@/shared/i18n/useLocalePreference";
+export { useT, type Translator } from "./useT";
+export { useLocalePreference } from "./useLocalePreference";

@@ -1,1 +1,1 @@
-export { UsagePage } from "@/features/usage/components/UsagePage";
+export { UsagePage } from "./components/usage-page";

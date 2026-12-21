@@ -3,8 +3,8 @@ import type {
   ComposedSegment,
   ContextSelector,
 } from "@/services/ai/ai.types";
-import { estimateTokens } from "@/services/mock/helpers";
-import type { MockDb } from "@/services/mock/mock-db";
+import { estimateTokens } from "./helpers";
+import type { MockDb } from "./mock-db";
 
 export const DEFAULT_TOKEN_BUDGET = 8000;
 

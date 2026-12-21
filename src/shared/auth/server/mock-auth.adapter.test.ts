@@ -4,7 +4,7 @@ import {
   decodeMockSession,
   encodeMockSession,
   mockLogin,
-} from "@/shared/auth/server/mock-auth.adapter";
+} from "./mock-auth.adapter";
 
 describe(
   "mockLogin",

@@ -1,1 +1,1 @@
-export { ToastProvider, useToast } from "@/shared/toast/ToastProvider";
+export { ToastProvider, useToast } from "./toast-provider";

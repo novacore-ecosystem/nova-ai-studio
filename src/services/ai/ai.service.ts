@@ -24,7 +24,7 @@ import type {
   SaveDraftRequest,
   SaveOverrideRequest,
   UsageReport,
-} from "@/services/ai/ai.types";
+} from "./ai.types";
 
 /** Providers, model catalog, defaults and routing */
 export interface AiConfigurationService {

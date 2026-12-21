@@ -1,2 +1,2 @@
-export { useAppForm } from "@/shared/forms/useAppForm";
-export { Form } from "@/shared/forms/Form";
+export { useAppForm } from "./useAppForm";
+export { Form } from "./form";

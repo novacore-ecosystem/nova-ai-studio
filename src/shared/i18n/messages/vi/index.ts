@@ -1,16 +1,16 @@
-import { suite } from "@/shared/i18n/messages/vi/suite";
-import { market } from "@/shared/i18n/messages/vi/market";
-import { aicfg } from "@/shared/i18n/messages/vi/aicfg";
-import { pages } from "@/shared/i18n/messages/vi/pages";
-import { overview } from "@/shared/i18n/messages/vi/overview";
-import { playground } from "@/shared/i18n/messages/vi/playground";
-import { contexts } from "@/shared/i18n/messages/vi/contexts";
+import { suite } from "./suite";
+import { market } from "./market";
+import { aicfg } from "./aicfg";
+import { pages } from "./pages";
+import { overview } from "./overview";
+import { playground } from "./playground";
+import { contexts } from "./contexts";
 import type { en } from "@/shared/i18n/messages/en";
-import { ai } from "@/shared/i18n/messages/vi/ai";
-import { common } from "@/shared/i18n/messages/vi/common";
-import { knowledge } from "@/shared/i18n/messages/vi/knowledge";
-import { routing } from "@/shared/i18n/messages/vi/routing";
-import { shell } from "@/shared/i18n/messages/vi/shell";
+import { ai } from "./ai";
+import { common } from "./common";
+import { knowledge } from "./knowledge";
+import { routing } from "./routing";
+import { shell } from "./shell";
 import type { Messages } from "@/shared/i18n/messages/types";
 
 export const vi: Messages<typeof en> = {

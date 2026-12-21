@@ -1,1 +1,1 @@
-export { AppShell } from "@/shared/layout/AppShell";
+export { AppShell } from "./app-shell";

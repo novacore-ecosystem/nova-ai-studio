@@ -1,7 +1,7 @@
 import type { ActivityKind } from "@/services/ai/ai.types";
 import type { AuditAction } from "@/services/storage/storage.types";
-import { nowIso } from "@/services/mock/helpers";
-import { nextId, type MockDb } from "@/services/mock/mock-db";
+import { nowIso } from "./helpers";
+import { nextId, type MockDb } from "./mock-db";
 
 export function logActivity(
   db: MockDb,

@@ -1,5 +1,5 @@
 import type { ContextConfiguration } from "@/services/ai/ai.types";
-import { ago } from "@/services/mock/seed/time";
+import { ago } from "./time";
 
 export function buildConfigurations(): ContextConfiguration[] {
   return [

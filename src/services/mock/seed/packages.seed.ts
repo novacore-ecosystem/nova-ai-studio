@@ -8,7 +8,7 @@ import type {
   ResourceFile,
 } from "@/services/storage/storage.types";
 import type { StoredVersion } from "@/services/mock/mock-db";
-import { ago, TENANT_ID, TENANT_NAME } from "@/services/mock/seed/time";
+import { ago, TENANT_ID, TENANT_NAME } from "./time";
 
 type Tokenizer = (text: string) => number;
 

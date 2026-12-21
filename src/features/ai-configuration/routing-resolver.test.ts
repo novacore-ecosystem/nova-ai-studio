@@ -5,7 +5,7 @@ import {
   resolveFeature,
   resolveTenantDefault,
   type ResolutionInput,
-} from "@/features/ai-configuration/routing-resolver";
+} from "./routing-resolver";
 import {
   ANY_FEATURE,
   type ModelDefinition,

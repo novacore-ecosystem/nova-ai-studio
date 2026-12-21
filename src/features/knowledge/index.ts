@@ -1,1 +1,1 @@
-export { KnowledgeHubPage } from "@/features/knowledge/components/KnowledgeHubPage";
+export { KnowledgeHubPage } from "./components/knowledge-hub-page";

@@ -1,5 +1,5 @@
 import type { AccessRequest } from "@/services/ai/ai.types";
-import { ago, TENANT_ID, TENANT_NAME } from "@/services/mock/seed/time";
+import { ago, TENANT_ID, TENANT_NAME } from "./time";
 
 type RequestSeed = Omit<AccessRequest, "history"> &
   Partial<Pick<AccessRequest, "history">>;

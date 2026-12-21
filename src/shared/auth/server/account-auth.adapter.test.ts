@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { userFromToken } from "@/shared/auth/server/account-auth.adapter";
+import { userFromToken } from "./account-auth.adapter";
 
 const SOAP = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims";
 

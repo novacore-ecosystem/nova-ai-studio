@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 
 import { serverApiOrigin } from "@/shared/lib/env";
-import { SESSION_COOKIE } from "@/shared/lib/server/session";
+import { SESSION_COOKIE } from "./session";
 
 const UPSTREAM_TIMEOUT_MS = 60_000;
 

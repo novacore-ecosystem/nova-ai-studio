@@ -12,7 +12,7 @@ import type {
   StorageQuota,
   UploadProgress,
   UploadRequest,
-} from "@/services/storage/storage.types";
+} from "./storage.types";
 
 /** Logical file system exposed to the Knowledge Hub */
 export interface ContextResourceService {

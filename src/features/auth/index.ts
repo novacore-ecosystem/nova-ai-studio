@@ -1,2 +1,2 @@
-export { LoginPage } from "@/features/auth/components/LoginPage";
-export { authService } from "@/features/auth/api/auth.service";
+export { LoginPage } from "./components/login-page";
+export { authService } from "./api/auth.service";
