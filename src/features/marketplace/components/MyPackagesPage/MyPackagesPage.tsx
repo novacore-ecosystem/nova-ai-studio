@@ -148,9 +148,7 @@ export function MyPackagesPage() {
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {t(
-"market.versionsImports",
-{
+                    {t("market.versionsImports", {
                       versions: pkg.versions.length,
                       imports: pkg.importCount,
                     })}

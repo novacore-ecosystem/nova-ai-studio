@@ -42,9 +42,7 @@ export function ComposedPreview({ input }: ComposedPreviewProps) {
       <div>
         <div className="mb-1 flex justify-between text-sm">
           <span>
-            {t(
-"contexts.tokensOf",
-{
+            {t("contexts.tokensOf", {
               used: formatTokens(composed.totalTokens),
               budget: formatTokens(composed.budget),
             })}

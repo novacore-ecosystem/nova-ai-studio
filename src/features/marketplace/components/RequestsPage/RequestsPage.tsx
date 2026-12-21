@@ -261,9 +261,7 @@ export function RequestsPage() {
         <Tabs defaultValue="incoming">
           <TabsList>
             <TabsTrigger value="incoming">
-              {t(
-"market.incoming",
-{
+              {t("market.incoming", {
                 count: incoming.filter(r => r.status === "Pending").length,
               })}
             </TabsTrigger>

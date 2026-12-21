@@ -160,9 +160,7 @@ export function SelectorEditor({
           className="min-w-[14rem] flex-1"
           value={target}
           disabled={disabled}
-          placeholder={t(
-"contexts.chooseKind",
-{
+          placeholder={t("contexts.chooseKind", {
             kind: t(
               KINDS.find(k => k.value === kind)?.label ?? "",
             ).toLowerCase(),

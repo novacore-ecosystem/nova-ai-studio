@@ -69,9 +69,7 @@ export function CredentialDialog({ provider, onClose }: CredentialDialogProps) {
           </DialogTitle>
           <DialogDescription>
             {replacing
-              ? t(
-"aicfg.replaceNote",
-{
+              ? t("aicfg.replaceNote", {
                   hint: provider?.credential.hint ?? "",
                 })
               : t("aicfg.writeOnly")}

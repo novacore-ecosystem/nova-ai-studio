@@ -45,9 +45,7 @@ export function DailyChart({
       </figcaption>
       <div
         role="img"
-        aria-label={t(
-"pages.perDayAria",
-{
+        aria-label={t("pages.perDayAria", {
           metric: t(LABEL[metric]),
           days: days.length,
         })}

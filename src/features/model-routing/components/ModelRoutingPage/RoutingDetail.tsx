@@ -88,9 +88,7 @@ export function RoutingDetail({
               {t("routing.price")}
             </dt>
             <dd>
-              {t(
-"routing.priceValue",
-{
+              {t("routing.priceValue", {
                 input: formatMoney(model.inputPricePerMillion),
                 output: formatMoney(model.outputPricePerMillion),
               })}
@@ -151,9 +149,7 @@ export function RoutingDetail({
       ) : (
         <section className="space-y-3 rounded-lg border border-dashed border-border p-4">
           <p className="text-sm">
-            {t(
-"routing.inheritsFrom",
-{
+            {t("routing.inheritsFrom", {
               source: t(`ai.level.${inheritedFrom.level}`).toLowerCase(),
               model: inheritedFrom.model
                 ? ` (${inheritedFrom.model.displayName})`

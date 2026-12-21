@@ -102,16 +102,12 @@ export function DeleteDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {t(
-"knowledge.dialogs.deleteTitle",
-{
+            {t("knowledge.dialogs.deleteTitle", {
               items: entries ? itemsLabel(entries.length) : "",
             })}
           </DialogTitle>
           <DialogDescription>
-            {t(
-"knowledge.dialogs.deleteDescription",
-{
+            {t("knowledge.dialogs.deleteDescription", {
               names,
               more:
                 extra > 0

@@ -116,9 +116,7 @@ export function DraftEditor({ draft, onClose }: DraftEditorProps) {
                     {t("market.filesCount", { count: fileIds.length })}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {t(
-"market.sizeTokens",
-{
+                    {t("market.sizeTokens", {
                       size: formatBytes(totalBytes),
                       tokens: formatTokens(approxTokens),
                     })}

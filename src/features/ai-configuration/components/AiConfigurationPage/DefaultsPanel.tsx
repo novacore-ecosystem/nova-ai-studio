@@ -185,9 +185,7 @@ export function DefaultsPanel() {
               </span>
             ) : input.defaults.updatedAt ? (
               <span className="text-xs text-muted-foreground">
-                {t(
-"aicfg.savedAt",
-{
+                {t("aicfg.savedAt", {
                   date: formatDateTime(input.defaults.updatedAt),
                 })}
               </span>

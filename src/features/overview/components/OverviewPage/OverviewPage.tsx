@@ -105,9 +105,7 @@ export function OverviewPage() {
         />
         <StatCard
           label={t("overview.connected")}
-          value={t(
-"overview.connectedOf",
-{
+          value={t("overview.connectedOf", {
             count: connected,
             total: providers.length,
           })}
