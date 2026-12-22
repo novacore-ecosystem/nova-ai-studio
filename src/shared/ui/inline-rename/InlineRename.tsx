@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { useT } from "@/shared/i18n";
+
+import { useInlineRename } from "./useInlineRename";
 
 interface InlineRenameProps {
   value: string;
@@ -24,77 +24,32 @@ export function InlineRename({
   validate,
   className,
 }: InlineRenameProps) {
-  const t = useT();
-  const [draft, setDraft] = useState(value);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-
-  useEffect(
-    () => {
-      if (!editing) return;
-
-      setDraft(value);
-      setError(null);
-      const handle = requestAnimationFrame(() => {
-        input.current?.focus();
-        const dot = value.lastIndexOf(".");
-        input.current?.setSelectionRange(0, dot > 0 ? dot : value.length);
-      });
-      return () => cancelAnimationFrame(handle);
-    },
-    [editing, value]);
+  const {
+    inputRef,
+    label,
+    draft,
+    error,
+    saving,
+    onDraftChange,
+    onKeyDown,
+    onBlur,
+  } = useInlineRename({ value, editing, onEditingChange, onCommit, validate });
 
   if (!editing) return <span className={className}>{value}</span>;
-
-  const commit = async () => {
-    if (saving) return;
-
-    const next = draft.trim();
-    if (next === value) {
-      onEditingChange(false);
-      return;
-    }
-
-    const problem = !next ? t("common.nameEmpty") : (validate?.(next) ?? null);
-    if (problem) {
-      setError(problem);
-      return;
-    }
-
-    setSaving(true);
-    try {
-      await onCommit(next);
-      onEditingChange(false);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("common.renameFailed"));
-    } finally {
-      setSaving(false);
-    }
-  };
 
   return (
     <span className="relative inline-flex min-w-0 flex-1 flex-col">
       <span className="flex items-center gap-1.5">
         <input
-          ref={input}
+          ref={inputRef}
           value={draft}
           disabled={saving}
-          aria-label={t("common.name")}
+          aria-label={label}
           aria-invalid={!!error}
-          onChange={e => {
-            setDraft(e.target.value);
-            setError(null);
-          }}
+          onChange={e => onDraftChange(e.target.value)}
           onClick={e => e.stopPropagation()}
-          onKeyDown={e => {
-            e.stopPropagation();
-            if (e.key === "Enter") void commit();
-            if (e.key === "Escape") onEditingChange(false);
-          }}
-          onBlur={() => {
-            if (!saving && !error) void commit();
-          }}
+          onKeyDown={onKeyDown}
+          onBlur={onBlur}
           className={`h-7 min-w-0 flex-1 rounded border bg-background px-2 text-sm outline-none focus:ring-1 ${error ? "border-destructive focus:ring-destructive" : "border-input focus:ring-ring"} ${className ?? ""}`}
         />
         {saving ? (
