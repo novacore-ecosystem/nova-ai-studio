@@ -15,13 +15,15 @@ import { useToast } from "@/shared/toast";
 
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 
+const EMPTY: never[] = [];
+
 export function useDraftEditor(
   draft: PackageDraft | "new" | null,
   onClose: () => void) {
   const t = useT();
   const toast = useToast();
-  const files = useAllFilesQuery().data ?? [];
-  const categories = usePackageCategoriesQuery().data ?? [];
+  const files = useAllFilesQuery().data ?? EMPTY;
+  const categories = usePackageCategoriesQuery().data ?? EMPTY;
   const save = useSaveDraftMutation();
   const publish = usePublishMutation();
 

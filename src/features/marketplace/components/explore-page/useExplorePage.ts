@@ -8,6 +8,8 @@ import {
   usePackagesQuery,
 } from "@/features/marketplace/api/marketplace.queries";
 
+const EMPTY: never[] = [];
+
 export function useExplorePage() {
   const router = useRouter();
   const pathname = usePathname();
@@ -22,7 +24,7 @@ export function useExplorePage() {
   const open = (id: string | null) =>
     router.replace(id ? `${pathname}?package=${id}` : pathname);
 
-  const all = packages.data ?? [];
+  const all = packages.data ?? EMPTY;
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return all.filter(

@@ -32,16 +32,19 @@ const KINDS: { value: SelectorKind; label: string }[] = [
 
 let counter = 0;
 
+/** Stable fallback so memo dependencies do not change every render */
+const EMPTY: never[] = [];
+
 export function SelectorEditor({
   value,
   disabled,
   onChange,
 }: SelectorEditorProps) {
   const t = useT();
-  const folders = useFoldersQuery().data ?? [];
-  const files = useAllFilesQuery().data ?? [];
-  const categories = useCategoriesQuery().data ?? [];
-  const tags = useTagsQuery().data ?? [];
+  const folders = useFoldersQuery().data ?? EMPTY;
+  const files = useAllFilesQuery().data ?? EMPTY;
+  const categories = useCategoriesQuery().data ?? EMPTY;
+  const tags = useTagsQuery().data ?? EMPTY;
   const [kind, setKind] = useState<SelectorKind>("Folder");
   const [target, setTarget] = useState("");
 

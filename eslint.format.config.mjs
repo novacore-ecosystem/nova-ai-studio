@@ -31,7 +31,6 @@ const argumentLayout = {
       if (!mustBreak) return;
 
       const edits = [];
-      let previous = open;
       for (const item of items) {
         let first = source.getFirstToken(item);
         while (true) {
@@ -44,7 +43,6 @@ const argumentLayout = {
         });
         if (separator.loc.end.line === first.loc.start.line)
           edits.push([[separator.range[1], first.range[0]], "\n"]);
-        previous = first;
       }
 
       const beforeClose = source.getTokenBefore(close, {
@@ -81,7 +79,7 @@ const argumentLayout = {
   },
 };
 
-export default [
+const config = [
   {
     files: ["**/*.ts", "**/*.tsx"],
     ignores: ["**/tests/**", "**/dist/**", "**/node_modules/**"],
@@ -116,3 +114,5 @@ export default [
     },
   },
 ];
+
+export default config;
